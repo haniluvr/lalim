@@ -10,7 +10,74 @@ For full technical detail on any version, see the linked Detailed Update documen
 
 ## [Unreleased]
 
-Changes not yet committed to a tagged version.
+> **Full technical detail:** [DETAILED_UPDATES_2026-12-01.md](DETAILED_UPDATES_2026-12-01.md)
+
+Working tree as of 2026-12-01, not yet committed (baseline `5422903`). Becomes **0.5.0** when committed.  
+Branch: `hym-test`  
+1,414 files added · 119 modified (67 scripts) · 70 deleted (after the 2026-12-01 clean-up)
+
+### Added
+
+#### Intro Cutscene (`01_Cutscene`)
+- `IntroCutsceneDirector` + `Timelines/Intro/IntroCutscene_Blockout.playable` (163 s, 30+ Cinemachine cameras): prologue in the Realm of Maguayan, the old vessel, the cabin, the storm, the fall overboard.
+- Every line in the game's dialogue box, with a narration look for Lola (`DialogueLine.isNarration`), dialogue sessions, and tap-driven holds.
+- `CutsceneNameModal` — the player names herself over shot 4 (replaces `03_NameInput` in the New Game path).
+- Sets and characters: the vessel (`Models/Cutscene/Vessel/`), furnished cabin, Booty Bay islands, fishermen, birds; Mixamo-rigged player and crew (Kian, Jazon), Kapitan Ariston rigged in Blender.
+- Look and sound: `Lalim/Stylized Water` shader (+ Shader Graph nodes), eight colour grades, lightning, rain, foam; `CutsceneAudio` with CC0 OpenGameArt recordings (`Audio/Cutscene/CREDITS.md`).
+- Water-drop LALIM logo (`T_LalimLogo_Water.png`) with `TitleSplashes`; also on the main menu.
+
+#### Tutorial (`01_Tutorial`, rebuilt)
+- `TutorialDirector`, `TutorialBeat`, `TutorialScript`, `TutorialGate`, `TutorialSirena`, `TutorialCave`: the Sirena teaches each skill in order, abilities locked until taught, checkpoints, toxic water that clears at the end, an exit cave.
+- `SirenaCoachUI` (`PF_SirenaCoachBox`), `TutorialSpotlightUI`, HUD parts (`HUDController.SetPartVisible`, `HudPartVisibility`).
+- `TutorialAutoPlay` — plays and times the tutorial (5:33 full run).
+- Water overhead (`Lalim/Water Surface Underside`) and seabed caustics (`SeabedCaustics`), shared with Level 1 via `UnderwaterSurfaceBuilder`.
+
+#### Realm of Maguayan, the Waterline, Credits
+- `Maguayan` scene: `MaguayanArrival`, `MaguayanExploration`, `MaguayanPortal` + `MaguayanVortex`, `TeleportBeamVfx`, residents (`ResidentSwimmer`, `MaguayanResidentsBuilder`).
+- Mutya offerings: `OfferingPedestal`, `MutyaOrb`, `HeartOfTheSea`, `MutyaOfferings`, `MutyaDialogueScripts`.
+- `Waterline` scene: `BranchSceneDirector`, `BranchSceneScripts`, `ChoiceCircle`, `WaterlinePortal`, `WaterlineDressing`, `HudJoystickOnly`.
+- Branches and endings: `BranchChoices`, `EndingResolver` (8 endings), `EndingFlow`.
+- `Credits` scene: `CreditsCameraPath`, `CreditsRoll`, `CreditsSceneBuilder`; text in `CREDITS.md`.
+- `CinemaShots` + `LineDirector` for filmed talks; `ShotProbe`.
+- The Sirena at the arches: `PF_Sirena`, `SirenaGuide`, `SirenaSetupUtility`, `SirenaDialogueScripts`.
+
+#### Level 3 — Mindanao (`04_Mindanao`)
+- Environment, look (`MindanaoLookBuilder`), kit materials, colliders, `CaveDarkness`.
+- Zone 1 (built): **Light the Tubod** (`LightTheTubodStep`, `TubodTile`, `TubodStone`, Baybayin glyphs) and **River Mouth Run** (`RiverMouthRunStep`, `RiverGeyser`, `JunkDam`, `RiverQuake`, Bulalakaw's Pull via `GuidePullButton`, `GuardianCircling`).
+- Zone 2 (in testing): **Sunken Gongs** (`SunkenGongsStep`, `SunkenGong`, `GongChain`, `GiantClam`, `TambanokanoWalker`, the lure) and **The Eclipse** (`TheEclipseStep`, `EclipseSky`, `ClimbMeter`); `HinatuanArrival`.
+- Zone 3 (in revision): Quiet Dive and Tidegate Steering (first-pass build); `YumudTransformation`.
+- Mazes: `Syokoy`, `SyokoyMaze`, `MindanaoMazeBuilder`, `MazeTunnelScan`, `PearlLight`, `CleanWaterSpring`, `ToxicClearsWithZone`; `Hunters` registry.
+- `Level3DialogueScripts`, `Level3DifficultyKnobs` and six DDA profiles; `AmbientSwimmersBuilder` (the level's sea life swims).
+- Spirit models: Bulalakaw, Tambanokano, Yúmud, Syokoy, the Spirit Sense sea angel.
+
+#### Other
+- Models: Manunubo (with `Lalim/SpiritGlowGlass` tendrils), the Sirena, resident sirena, jellyfish, stingray; `Bakunawa_Scaled.fbx` with its own animations.
+- `SaveSlotsModalUI` — shared 3-slot modal (load, save, rename, delete).
+- Graphics and performance: `DeviceProfile`, `DistanceCuller`, `PhoneShadowTrim`, `MobileTextureLimits`, light kelp meshes; settings rows for Anti-Aliasing, Post-Processing, Depth of Field, Low Power Mode, Ultimate Quality.
+- Shaders: `AdditiveBeam`, `CausticsCookie`, `FillGlow`, `GradientDome`, `LightRay`, `NetDrag`, `SpiritGlow`, `SpiritGlowGlass`, `SpiritTransform`, `StylizedWater`, `UnderwaterPanoramaSky`, `VortexSwirl`, `WaterSurfaceUnderside`.
+- Tests: `BranchEndingTests`, `MutyaOfferingTests`, `MaguayanRealmLineTests`, `Level2LineTests`, `Level3LineTests`; new `SettingsTests` cases.
+- Docs: `Story/` (story bible), `TUTORIAL_IMPLEMENTATION_PLAN.md`, `INTRO_CUTSCENE_SHOT_LIST.md`, `MINDANAO_FIX_PLAN.md`, `Lalim Level 3 Mindanao Zones, Spirits and Minigames.md`, `CAPSTONE_DOC_REVIEW_2026-11-06.md`, `CREDITS.md`.
+- Package: Cinemachine 3.1.7. Build list: Maguayan, Waterline, Credits.
+
+### Changed
+- New Game now goes Main Menu → intro cutscene → tutorial → Realm of Maguayan → arches. Level exits go to the Waterline (first time) or back to Maguayan.
+- The Water Sampling Kit is a relic given by the Sirena in the tutorial (Level 1 no longer gives it); old saves re-sort items (`InventoryManager.Rebucket`).
+- The Compass is displayed as **Paraluman**.
+- Level 1 and 2 lines rewritten with Lola's narration; Kataw teachers renamed (Camila, Roderick, Nanay Emcy, Enriko; elder Tatay Jose).
+- `StatueDialogueRouter` — talks wherever a roaming spirit stopped, giant framing, filming per line.
+- `PredatorAlertUI` reads every hunter; arrows on an unseen oval round the screen centre.
+- `CameraController` — wall-safe arm; body hidden when pressed against rock.
+- The gameplay player uses the Mixamo-rigged model; Spirit Sense's guide is the sea angel.
+- `PauseModalUI` / `MainMenuUI` use the shared save-slot modal; the main menu's Credits plays the credits scene.
+- The depth-fog Full Screen Pass is switched on only while used; URP render scales lowered (Very Low 0.7, Low 0.75, Medium 0.85).
+- `SaveData` gains `branchChoices` and `endingId`.
+
+### Removed
+- Bakunawa v1 (`Bakunawa.fbx`, its materials and textures) and v2 (`Models/Bakunawa_v2/`, `PF_Bakunawa_v2_Model.prefab`), replaced by `Bakunawa_Scaled.fbx`.
+- Level 1's Water Sampling Kit step (`04_WaterKit`).
+- Retired from Level 3's flow (code still present): Outfall Tracker, Silt Wake, Spring Unblocker, Blink Run.
+- Repository clean-up (2026-12-01, moved to the macOS Trash): `Assets/_Recovery/` crash copies, `Assets/_AxisTest/`, the stale `Assets/Lalim/Scripts/Core/graphify-out/`, `tba/`, `GeneratedAssets/`, the unused `Models/Cutscene/RedBoat/`, `.DS_Store` files. The accidental changes to the Davis3D `Demo_Standard` scene were reverted.
+- `.gitignore` now also ignores the AI-tool folders (`.claude/skills/`, `skills/`, `blender-skills/`, `skills-lock.json`) and root personal files (`*.docx`, `Reference/`, `MixamoUpload/`).
 
 ---
 
