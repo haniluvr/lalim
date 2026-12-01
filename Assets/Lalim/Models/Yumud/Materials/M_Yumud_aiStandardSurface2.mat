@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Yumud_aiStandardSurface2
+  m_Shader: {fileID: 4800000, guid: a296af35a20e748e795c97e6668ef9d2, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2450
+  stringTagMap:
+    RenderType: TransparentCutout
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlphaMap:
+        m_Texture: {fileID: 2800000, guid: b6b115c76af6b42b3a5b397c2c9e34d3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 5f317aba7003a41a2a8e3736d813d211, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: 2aa7f8789cd7548b4bba59f0cc406d89, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaFromA: 0
+    - _AlphaScale: 4
+    - _BaseDark: 0.1
+    - _BaseWhite: 0.55
+    - _Cull: 0
+    - _Cutoff: 0.4
+    - _DarkOpacity: 1
+    - _DstBlend: 0
+    - _EmisDark: 0.12
+    - _EmisWhite: 0
+    - _EmissionStrength: 2
+    - _RimPower: 2.5
+    - _SelfLit: 0.6
+    - _SrcBlend: 1
+    - _Transform: 0
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DarkTint: {r: 0.41999996, g: 0.29999998, b: 0.62, a: 1}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 0.9, g: 1.1, b: 1.3, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -128,16 +128,16 @@ namespace Lalim.Mechanics
         private static readonly string[] AdultPolluted =
         {
             "The water's gone cloudy since the boats came. The little ones cough at night.",
-            "Mind the roots, little diver. They hold this whole village together.",
+            "Mind the roots, <i>apo</i>. They hold this whole village together.",
             "We take only what we need. That is how Ajuy has always fed itself.",
             "The plastic tangles in the roots. We pull it out, but the tide keeps bringing more.",
-            "Have you met Inang Sela? She has waited longer than any of us for the fish to come back.",
+            "Have you met Nanay Emcy? She has waited longer than any of us for the fish to come back.",
             "A dugong! It's been years since one swam this far into the roots.",
         };
         private static readonly string[] AdultClean =
         {
             "Look how clear it is! I can see all the way to the far pools.",
-            "The fish are back in the roots. You did this, little diver.",
+            "The fish are back in the roots. You did this, <i>apo</i>.",
             "The little ones are swimming out to the pools again. Listen to them laugh.",
             "We'll fish carefully now, the way the Elder taught us. The way you learned too.",
         };
@@ -150,7 +150,7 @@ namespace Lalim.Mechanics
         };
         private static readonly string[] ElderClean =
         {
-            "I didn't think I'd see the water this clear again. Salamat, little one.",
+            "I didn't think I'd see the water this clear again. <i>Salamat</i>, <i>apo</i>.",
             "Listen, the roots are singing again, just as they did when I was young.",
             "Now the young ones will grow up the way we did. That is the best gift of all.",
         };

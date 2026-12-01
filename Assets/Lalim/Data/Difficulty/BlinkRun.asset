@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef91b771d7d242358e97b0a7e50f58c, type: 3}
+  m_Name: BlinkRun
+  m_EditorClassIdentifier: Assembly-CSharp::Lalim.DDA.MinigameDifficultyProfile
+  expectedSeconds: 240
+  expectedFirstActionSeconds: 15
+  knobs:
+  - key: blinkEvery
+    easy: 6
+    normal: 8
+    hard: 11
+  - key: flashSeconds
+    easy: 2.2
+    normal: 1.5
+    hard: 0.9
+  - key: routeMetres
+    easy: 60
+    normal: 90
+    hard: 130
+  - key: rockStun
+    easy: 2
+    normal: 3
+    hard: 4
+  - key: clawShadowSpeed
+    easy: 4
+    normal: 6
+    hard: 8
+  - key: senseLightSeconds
+    easy: 3
+    normal: 2
+    hard: 1

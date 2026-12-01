@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Yumud_wing
+  m_Shader: {fileID: 4800000, guid: a296af35a20e748e795c97e6668ef9d2, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: Transparent
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlphaMap:
+        m_Texture: {fileID: 2800000, guid: 7cf1333403b514f47953909f056a6921, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: d6a938849a6834e539f613122405ffcd, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: 6aae41e8db026457c99f0e1b9c8ab64a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaFromA: 0
+    - _AlphaScale: 1
+    - _BaseDark: 0.1
+    - _BaseWhite: 0.55
+    - _Cull: 0
+    - _Cutoff: 0.01
+    - _DstBlend: 10
+    - _EmisDark: 0.12
+    - _EmisWhite: 0
+    - _EmissionStrength: 2
+    - _RimPower: 2.5
+    - _SelfLit: 0.6
+    - _SrcBlend: 5
+    - _Transform: 0
+    - _ZWrite: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DarkTint: {r: 0.41999996, g: 0.29999998, b: 0.62, a: 1}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 0.9, g: 1.1, b: 1.3, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -45,6 +45,7 @@ namespace Lalim.Challenges.Relocation
         private Quaternion[] _correction;    // rest rotation relative to LookRotation(restDir, up)
         private Transform _jaw;
         private Quaternion _jawRest;
+        private Transform _headBone;         // the skull's own bone (child of Spine_00), when the rig has one
         private Transform _tongue;
         private Vector3 _tongueRest;
         private SkinnedMeshRenderer _sealRenderer;
@@ -88,6 +89,22 @@ namespace Lalim.Challenges.Relocation
         /// <summary>0 shut, 1 open (eases there).</summary>
         public void SetJaw(float open01) => _jawTarget = Mathf.Clamp01(open01);
 
+        /// <summary>
+        /// The model's own Animator (its head, jaw, flippers and flukes). The spine bones it also
+        /// animates are laid along the swim path afterwards, so the body still follows the head.
+        /// </summary>
+        public Animator Animator { get; private set; }
+
+        /// <summary>While true the playing animation opens the jaw, not <see cref="SetJaw"/>.</summary>
+        public bool JawFromClip { get; set; }
+
+        /// <summary>Blends to one of the model's animation states (e.g. Rest, Roar, Swim, Attack), from its start.</summary>
+        public void PlayClip(string state, float fadeSeconds = 0.25f)
+        {
+            if (Animator == null || Animator.runtimeAnimatorController == null) return;
+            Animator.CrossFadeInFixedTime(state, fadeSeconds, 0, 0f);
+        }
+
         private void Awake() => Build();
 
         private void Build()
@@ -107,6 +124,8 @@ namespace Lalim.Challenges.Relocation
                 _bones.Add(b);
             }
             if (byName.TryGetValue("Jaw", out _jaw)) _jawRest = _jaw.localRotation;
+            byName.TryGetValue("Head", out _headBone);
+            Animator = _instance.GetComponentInChildren<Animator>();
             if (!string.IsNullOrEmpty(_tongueBone) && byName.TryGetValue(_tongueBone, out _tongue)) _tongueRest = _tongue.localScale;
             if (!string.IsNullOrEmpty(_sealBlendShape))
                 foreach (SkinnedMeshRenderer smr in _instance.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -163,6 +182,7 @@ namespace Lalim.Challenges.Relocation
                 if (weights.Length != verts.Length) continue;
                 var spineIndex = new int[smrBones.Length];
                 for (int b = 0; b < smrBones.Length; b++) spineIndex[b] = _bones.IndexOf(smrBones[b]);
+                bind = SkullOnHead(smrBones, spineIndex, bind);
                 for (int v = 0; v < verts.Length; v++)
                 {
                     BoneWeight bw = weights[v];
@@ -224,6 +244,26 @@ namespace Lalim.Challenges.Relocation
             _correction[0] = _correction[0] * Quaternion.FromToRotation(snout, Vector3.down);
         }
 
+        /// <summary>
+        /// A rig whose skull has its own "Head" bone (so its animations can turn the head on the
+        /// neck): the skull's skin is measured as part of the head piece, in Spine_00's space.
+        /// </summary>
+        private Matrix4x4[] SkullOnHead(Transform[] smrBones, int[] spineIndex, Matrix4x4[] bind)
+        {
+            if (_headBone == null) return bind;
+            int s0 = System.Array.IndexOf(smrBones, _bones[0]);
+            if (s0 < 0) return bind;
+            Matrix4x4[] space = null;
+            for (int b = 0; b < smrBones.Length; b++)
+            {
+                if (smrBones[b] != _headBone) continue;
+                space ??= (Matrix4x4[])bind.Clone();
+                space[b] = bind[s0];
+                spineIndex[b] = 0;
+            }
+            return space ?? bind;
+        }
+
         private void AddWeighted(List<Vector3>[] pts, List<float>[] wts, int[] spineIndex, Matrix4x4[] bind, Vector3 vertex, int bone, float weight)
         {
             if (weight < 0.15f || bone < 0 || bone >= spineIndex.Length || spineIndex[bone] < 0) return;
@@ -274,6 +314,7 @@ namespace Lalim.Challenges.Relocation
                 if (weights.Length != verts.Length) continue;
                 var spineIndex = new int[smrBones.Length];
                 for (int b = 0; b < smrBones.Length; b++) spineIndex[b] = _bones.IndexOf(smrBones[b]);
+                bind = SkullOnHead(smrBones, spineIndex, bind);
                 for (int v = 0; v < verts.Length; v++)
                 {
                     int b = weights[v].boneIndex0;
@@ -521,7 +562,7 @@ namespace Lalim.Challenges.Relocation
         private void PoseMouth()
         {
             float open = Mathf.SmoothStep(0f, 1f, _jaw01);
-            if (_jaw != null)
+            if (_jaw != null && !JawFromClip)
                 _jaw.localRotation = _jawRest * Quaternion.AngleAxis(Mathf.Lerp(_jawClosedDegrees, _jawOpenDegrees, open), _jawAxis);
             if (_tongue != null)
             {

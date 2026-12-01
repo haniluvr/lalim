@@ -76,7 +76,7 @@ namespace Lalim.Mechanics.Quest
 
         [Header("Quest box (what, not how: the player works out the how)")]
         [SerializeField] private string _escapeText = "Swim away from Bakunawa.";
-        [SerializeField] private string _equipCompassText = "Equip the compass in your inventory.";
+        [SerializeField] private string _equipCompassText = "Equip the Paraluman in your inventory.";
         [SerializeField] private string _relocateText = "Bring each school home to the place that glows and sings like it.";
         [SerializeField] private string _scatteredText = "Your schools have scattered.";
 

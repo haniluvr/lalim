@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef91b771d7d242358e97b0a7e50f58c, type: 3}
+  m_Name: OutfallTracker
+  m_EditorClassIdentifier: Assembly-CSharp::Lalim.DDA.MinigameDifficultyProfile
+  expectedSeconds: 240
+  expectedFirstActionSeconds: 15
+  knobs:
+  - key: outfalls
+    easy: 2
+    normal: 3
+    hard: 4
+  - key: forks
+    easy: 2
+    normal: 3
+    hard: 5
+  - key: decoyBranches
+    easy: 0
+    normal: 1
+    hard: 3
+  - key: plantSeconds
+    easy: 3
+    normal: 4
+    hard: 5
+  - key: outfallPause
+    easy: 6
+    normal: 4
+    hard: 2.5

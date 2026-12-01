@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef91b771d7d242358e97b0a7e50f58c, type: 3}
+  m_Name: SunkenGongs
+  m_EditorClassIdentifier: Assembly-CSharp::Lalim.DDA.MinigameDifficultyProfile
+  expectedSeconds: 300
+  expectedFirstActionSeconds: 20
+  knobs:
+  - key: gongsPreHung
+    easy: 2
+    normal: 1
+    hard: 0
+  - key: gongSingSpeed
+    easy: 0.85
+    normal: 0.65
+    hard: 0.5
+  - key: crabHearRange
+    easy: 40
+    normal: 60
+    hard: 90
+  - key: footfallDamage
+    easy: 8
+    normal: 12
+    hard: 16
+  - key: crabLureSeconds
+    easy: 12
+    normal: 10
+    hard: 8
+  - key: crabLoopSeconds
+    easy: 320
+    normal: 260
+    hard: 200

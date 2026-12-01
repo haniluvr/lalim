@@ -86,7 +86,7 @@ namespace Lalim.Mechanics
             _points.Clear();
             _distance.Clear();
             var nodes = new List<Vector3>();
-            foreach (Transform c in transform) nodes.Add(c.position);
+            foreach (Transform c in transform) if (c.gameObject.activeSelf) nodes.Add(c.position);
             if (nodes.Count < 2) { _length = 0f; return; }
 
             // Catmull-Rom through the nodes, about one point per metre.
@@ -122,6 +122,48 @@ namespace Lalim.Mechanics
 
         /// <summary>The diver is in this current's moving water.</summary>
         public bool IsInside(Vector3 p) => Closest(p, out _, out _, out float off) && off < _radius;
+
+        private float _speedScale = 1f;
+
+        /// <summary>Re-route the current at runtime (Tidegate Steering): its nodes move to these points and the path rebuilds.</summary>
+        public void SetPath(IList<Vector3> nodes)
+        {
+            while (transform.childCount < nodes.Count)
+            {
+                var n = new GameObject("Node_" + transform.childCount);
+                n.transform.SetParent(transform, false);
+            }
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                Transform c = transform.GetChild(i);
+                bool used = i < nodes.Count;
+                c.gameObject.SetActive(used);
+                if (used) c.position = nodes[i];
+            }
+            BuildPath();
+        }
+
+        /// <summary>A point <paramref name="along"/> metres down the path, and the way the water runs there.</summary>
+        public Vector3 Sample(float along, out Vector3 tangent) => PointAt(Mathf.Clamp(along, 0f, _length), out tangent);
+
+        /// <summary>Where <paramref name="p"/> is along the path (metres) and how far off it, anywhere.</summary>
+        public float Locate(Vector3 p, out float off) => NearestAlong(p, out off);
+
+        /// <summary>Multiplies the carry and gentle speeds (a minigame's difficulty).</summary>
+        public void SetSpeedScale(float scale) => _speedScale = Mathf.Max(0.1f, scale);
+
+        /// <summary>
+        /// How this current moves something drifting at <paramref name="p"/> (a silt cloud, debris):
+        /// along the path at the gentle speed, or the full carry once Moontide shows it; zero outside.
+        /// </summary>
+        public Vector3 FlowAt(Vector3 p)
+        {
+            if (!Closest(p, out int seg, out float along, out float off) || off >= _radius) return Vector3.zero;
+            Vector3 tangent = (_points[seg + 1] - _points[seg]).normalized;
+            float edge = Mathf.Clamp01((_radius - off) / (_radius * 0.4f));
+            float ends = Mathf.Clamp01(along / 4f) * Mathf.Clamp01((_length - along) / 8f);
+            return tangent * Mathf.Max(_gentleSpeed, _carrySpeed * _reveal) * _speedScale * edge * Mathf.Lerp(0.35f, 1f, ends);
+        }
 
         /// <summary>Distance along the path of its nearest point to <paramref name="p"/> (anywhere, not just near it).</summary>
         private float NearestAlong(Vector3 p, out float off)
@@ -253,7 +295,7 @@ namespace Lalim.Mechanics
                 // Strongest in the middle of the tube, easing in over the first and out over the last metres.
                 float edge = Mathf.Clamp01((_radius - off) / (_radius * 0.4f));
                 float ends = Mathf.Clamp01(along / 4f) * Mathf.Clamp01((_length - along) / 8f);
-                float speed = Mathf.Max(_gentleSpeed, _carrySpeed * _reveal);
+                float speed = Mathf.Max(_gentleSpeed, _carrySpeed * _reveal) * _speedScale;
                 want = tangent * speed * edge * Mathf.Lerp(0.35f, 1f, ends);
                 // Draw the diver back toward the middle a little, so the ride follows the bends.
                 if (_reveal > 0.5f)
@@ -318,10 +360,10 @@ namespace Lalim.Mechanics
         {
             ParticleSystem ps = CreateStreaks(name + "_Streaks_BrightWater", WaterBrightness.ShadeOf(_streakMaterial));
             var main = ps.main;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.24f);
             var r = ps.GetComponent<ParticleSystemRenderer>();
-            r.velocityScale = 0.4f;   // long thin streaks, not dots
-            r.lengthScale = 3f;
+            r.velocityScale = 0.18f;   // thin streaks, not dots, but not lines across the screen
+            r.lengthScale = 1.8f;
             return ps;
         }
 
@@ -336,24 +378,32 @@ namespace Lalim.Mechanics
             Camera cam = Camera.main;
             if (cam != null && (_bounds.SqrDistance(cam.transform.position) > 90f * 90f)) return;
 
-            float speed = Mathf.Max(_gentleSpeed, _carrySpeed * _reveal);
+            float speed = Mathf.Max(_gentleSpeed, _carrySpeed * _reveal) * _speedScale;
             float perMetre = Mathf.Lerp(0.08f, 0.45f, _reveal);
-            _emitDebt += _length * perMetre * dt * show;
-            int count = Mathf.Min(60, Mathf.FloorToInt(_emitDebt));
+            // Favour the stretch near the camera (a little ahead of it).
+            float camAlong = 0f;
+            bool near = cam != null && Closest(cam.transform.position, out _, out camAlong, out _);
+            // The rate is for the stretch the streaks are spread over: near the camera that is the 70 m window,
+            // not the whole river. (A 1.4 km river poured all its streaks into that window, a blizzard that read
+            // as dozens of currents shooting off in every direction, 2026-11-26.)
+            float spread = near ? Mathf.Min(_length, 70f) : _length;
+            _emitDebt += spread * perMetre * 2.5f * dt * show;
+            int count = Mathf.Min(30, Mathf.FloorToInt(_emitDebt));
             _emitDebt -= count;
             if (count <= 0) return;
             var p = new ParticleSystem.EmitParams();
             Color c = _moonlight;
-            // Favour the stretch near the camera (a little ahead of it).
-            float camAlong = 0f;
-            bool near = cam != null && Closest(cam.transform.position, out _, out camAlong, out _);
+            Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
             for (int i = 0; i < count; i++)
             {
                 float along = near ? Mathf.Clamp(camAlong + (Random.value - 0.35f) * 70f, 0f, _length) : Random.value * _length;
                 Vector3 pos = PointAt(along, out Vector3 tangent);
-                Vector3 side = Random.insideUnitSphere * _radius * 0.75f;
+                // A narrow band down the middle, so the current reads as one stream, not lanes weaving side by side.
+                Vector3 side = Random.insideUnitSphere * _radius * 0.35f;
                 side -= tangent * Vector3.Dot(side, tangent);
                 p.position = pos + side;
+                // None right at the lens: a streak passing the camera fills the screen as a radial slash.
+                if (cam != null && (p.position - camPos).sqrMagnitude < 16f) continue;
                 p.velocity = tangent * speed * Random.Range(0.7f, 1.1f);
                 c.a = Mathf.Lerp(0.25f, 0.9f, _reveal) * Random.Range(0.6f, 1f);
                 // Bright water: the glow would vanish, so this streak is drawn plain white instead.
@@ -374,7 +424,7 @@ namespace Lalim.Mechanics
         private void OnDrawGizmos()
         {
             var nodes = new List<Vector3>();
-            foreach (Transform c in transform) nodes.Add(c.position);
+            foreach (Transform c in transform) if (c.gameObject.activeSelf) nodes.Add(c.position);
             Gizmos.color = new Color(0.7f, 0.85f, 1f, 0.8f);
             for (int i = 0; i < nodes.Count - 1; i++)
             {

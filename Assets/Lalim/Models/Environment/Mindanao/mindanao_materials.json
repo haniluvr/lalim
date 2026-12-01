@@ -1,0 +1,548 @@
+{
+ "CR_Corals": {
+  "emission": 1.0,
+  "albedo": "fc84f837d1574b7dbe24d8b9b85e6997_A_Corals_diff.png",
+  "normal": "34e4809ca6794697afa12e3d14119e69_N_Corals_normal.png",
+  "alpha": "fc84f837d1574b7dbe24d8b9b85e6997_A_Corals_diff.png",
+  "emissionMap": "e9d221f33eca46b1966c841266a4903e_RGB_Corals_illum2.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_13_14_15_16": {
+  "emission": 1.0,
+  "albedo": "b2175520df734c508bfda9664e0afb73_A_Corals_13_14_15_16_diff.png",
+  "normal": "e32dfcfc2c964b4393db9e77f6814bc1_N_Corals_13_14_15_16_normal.png",
+  "alpha": "b2175520df734c508bfda9664e0afb73_A_Corals_13_14_15_16_diff.png",
+  "emissionMap": "fb75f94458384fa9b0bcde07d54f4448_RGB_50870_Corals_13_14_15_16_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_1_5_8_9": {
+  "emission": 1.0,
+  "albedo": "5b37ce2c655f40579afc24788a93a706_RGB_Corals_1_5_8_9_diff.png",
+  "normal": "21c28a8eac824349bcd0ceb1917ffe22_N_Corals_1_5_8_9_normal.png",
+  "alpha": null,
+  "emissionMap": "fd98532513b040be94bec426d252a2da_RGB_52908_Corals_1_5_8_9_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_2_7_10_12": {
+  "emission": 1.0,
+  "albedo": "6e2464d97a1945418cbf4bb30563f22f_RGB_Corals_2_7_10_12_diff.png",
+  "normal": "e54255f800db445aaba0b9fb869226e8_N_Corals_2_7_10_12_normal.png",
+  "alpha": null,
+  "emissionMap": "5c5432651bbe4c0ca564c0c6fb4a94a7_RGB_47912_Corals_2_7_10_12_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_3and6": {
+  "emission": 1.0,
+  "albedo": "45b17615e77041f5bbfdb396d42db3fd_A_Corals_3and6_diff.png",
+  "normal": "980f88b3e33441c18088b630baa9515d_N_Corals_3and6_normal.png",
+  "alpha": "45b17615e77041f5bbfdb396d42db3fd_A_Corals_3and6_diff.png",
+  "emissionMap": "1be992e8e1f74b37a706b89b23d8a490_RGB_53374_Corals_3and6_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_3and6_Version2": {
+  "emission": 1.0,
+  "albedo": "7fdb30aab81f4e61808fc552306539ce_A_Corals_3and6_Version2_diff.png",
+  "normal": "69fbd37d368c443aabd02d3a79ef4d49_N_Corals_3and6_Version2_normal.png",
+  "alpha": "7fdb30aab81f4e61808fc552306539ce_A_Corals_3and6_Version2_diff.png",
+  "emissionMap": "6ba8a611226241418054119a35b9d0c3_RGB_47294_Corals_3and6_Version2_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Corals_tussock": {
+  "emission": 1.0,
+  "albedo": "439d9d2988b842408da98442d2ce89ce_A_Corals_tussock_diff.png",
+  "normal": "41ed2c01889840239499302545b7844e_N_Corals_tussock_normal.png",
+  "alpha": "439d9d2988b842408da98442d2ce89ce_A_Corals_tussock_diff.png",
+  "emissionMap": "e26056c111ef4d188ed27edb3aef60a0_RGB_Corals_tussock_illum2.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Seaweed": {
+  "emission": 1.0,
+  "albedo": "1ef8326878a44fd98529915222d9ca1e_A_Seaweed_diff.png",
+  "normal": "ca37fba1a50943b1935ce3089e46210d_N_Seaweed_normal.png",
+  "alpha": "1ef8326878a44fd98529915222d9ca1e_A_Seaweed_diff.png",
+  "emissionMap": "2bc88018caa34c34a68031bffc70afcb_RGB_Seaweed_illum2.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "CR_Shells": {
+  "emission": 1.0,
+  "albedo": "6257ede1dc074a0785e303e99dfe16ea_RGB_Shells_diff_png.png",
+  "normal": "97453fe041d5495c8d25c558e9d28d22_N_Shells_normal_png.png",
+  "alpha": null,
+  "emissionMap": "4ee7a9e4be2041e9898d89a411a44d9a_RGB_Shells_illum2.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Cornucopia_Fountain": {
+  "emission": 2.0,
+  "albedo": "foutain_albedo.png",
+  "normal": "foutain_normal.png",
+  "alpha": null,
+  "emissionMap": "foutain_emissive.png",
+  "colour": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "MK_Cornucopia_Portal": {
+  "emission": 1.0,
+  "albedo": "portalcolor.png",
+  "normal": "portalNormal.png",
+  "alpha": null,
+  "emissionMap": "portaemmision.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Crystal": {
+  "emission": 0.0,
+  "albedo": null,
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.3499999940395355,
+   0.8500000238418579,
+   1.0,
+   1.0
+  ]
+ },
+ "MK_Eternity_Altar": {
+  "emission": 1.5,
+  "albedo": "Altar_Base_Color.png",
+  "normal": "GL_Altar_Normal_DirectX.png",
+  "alpha": null,
+  "emissionMap": "Altar_Emissive.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Boat": {
+  "emission": 0.0,
+  "albedo": "Lodka_Base_Color.png",
+  "normal": "GL_Lodka_Normal_DirectX.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Crystal": {
+  "emission": 2.0,
+  "albedo": "Kris_Base_Color.png",
+  "normal": "GL_Kris_Normal_DirectX.png",
+  "alpha": null,
+  "emissionMap": "Kris_Emissive.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Islands": {
+  "emission": 0.0,
+  "albedo": "Ostrovki_Base_Color.png",
+  "normal": "GL_Ostrovki_Normal_DirectX.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Lantern": {
+  "emission": 2.0,
+  "albedo": "Fonar_Base_Color.png",
+  "normal": "GL_Fonar_Normal_DirectX.png",
+  "alpha": "Fonar_Opacity.png",
+  "emissionMap": "Fonar_Emissive.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Leaves": {
+  "emission": 0.0,
+  "albedo": "listva.png",
+  "normal": null,
+  "alpha": "listva.png",
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Liana": {
+  "emission": 0.0,
+  "albedo": "liana.png",
+  "normal": null,
+  "alpha": "liana.png",
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Portal": {
+  "emission": 2.0,
+  "albedo": "Portal_Base_Color.png",
+  "normal": "GL_Portal_Normal_DirectX.png",
+  "alpha": null,
+  "emissionMap": "Portal_Emissive.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Road": {
+  "emission": 0.0,
+  "albedo": "Doroga_Base_Color.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Eternity_Tree": {
+  "emission": 1.5,
+  "albedo": "Derevo_Base_Color.png",
+  "normal": "Derevo_normal.png",
+  "alpha": null,
+  "emissionMap": "Derevo_Emissive.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_GlowIce": {
+  "emission": 2.0,
+  "albedo": "MK_GlowIce_cyan.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": "MK_GlowIce_cyan.png",
+  "colour": [
+   0.44999998807907104,
+   0.8999999761581421,
+   1.0,
+   1.0
+  ]
+ },
+ "MK_GlowPatch": {
+  "emission": 1.600000023841858,
+  "albedo": "MK_GlowPatch_teal.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": "MK_GlowPatch_teal.png",
+  "colour": [
+   0.36000001430511475,
+   0.7400000095367432,
+   0.6000000238418579,
+   1.0
+  ]
+ },
+ "MK_IceCrystal": {
+  "emission": 0.800000011920929,
+  "albedo": "MK_IceCrystal_cyan.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": "MK_IceCrystal_cyan.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Mine": {
+  "emission": 0.0,
+  "albedo": "cave3_albedo.png",
+  "normal": "cave3_nmp_tga.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Mushrooms": {
+  "emission": 3.0,
+  "albedo": "531a39e5552a44e78fd6176ff8b7df61__Mushrooms_albedo.png",
+  "normal": "88b1697406444f1ea5f188b8eef08f76_N_Mushrooms_normal.png",
+  "alpha": null,
+  "emissionMap": "de7af1725c554d84b20a897d68110827_RGB_Mushrooms_illum.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Ground": {
+  "emission": 0.0,
+  "albedo": "Ground_Basecolour_tga.png",
+  "normal": "Ground_Normalmap_tga.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Ivy": {
+  "emission": 0.0,
+  "albedo": "Tree_Ivy_Basecolour_tga.png",
+  "normal": "Tree_Ivy_Normalmap_tga.png",
+  "alpha": "Ivy_Opacity_tga.png",
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Marble": {
+  "emission": 0.0,
+  "albedo": "Marble_Basecolour_tga.png",
+  "normal": "Marble_Normal_tga.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Orb": {
+  "emission": 1.5,
+  "albedo": "100284467-stock-vector-opal-gemstone-backg.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": "100284467-stock-vector-opal-gemstone-backg.png",
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Pottery": {
+  "emission": 0.0,
+  "albedo": "Pottery_2_tga.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Oracle_Rug": {
+  "emission": 0.0,
+  "albedo": "Pottery_rug_base_tga.png",
+  "normal": "pottery_rug_normal_tga.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Pillars": {
+  "emission": 0.0,
+  "albedo": "698458623d3f42e68bc2d17655a060b7_RGB_Pillars_albedo.png",
+  "normal": "620b9d4aa8a146bc88cf12786f08e56d_N_Pillars_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Sandstone": {
+  "emission": 0.0,
+  "albedo": "MK_Sandstone_strata.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Stalactites": {
+  "emission": 0.0,
+  "albedo": "7ea7f25fc1214f37824279ef1abb8d0b_RGB_Stalactites_albedo.png",
+  "normal": "0cfa879b7f884a1196e29abfc0eb7c9b_N_Stalactites_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_StalactitesW": {
+  "emission": 0.0,
+  "albedo": "228c24d0d5f342afbc98a4e7e7e76b9c_RGB_StalactitesW_albedo.png",
+  "normal": "27915746b6744dbfa24a26e0f9aa843f_N_StalactitesW_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Stalagmites1": {
+  "emission": 0.0,
+  "albedo": "643687e96d5344049538aa6ad1c9fbd8_RGB_Stalagmites_FirstGroup_copy000_albedo.png",
+  "normal": "7b0ddc6e71b5498791e1351db5aca7de_N_Stalagmites_FirstGroup_copy000_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Stalagmites2": {
+  "emission": 0.0,
+  "albedo": "9cb95451705644b6bd9d026c4e8e7b74_RGB_Stalagmites_SecondGroup_cpy_albedo.png",
+  "normal": "442d8e57c2f24237b361ab758eefe4ff_N_Stalagmites_SecondGroup_cpy_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "MK_Stalagmites3": {
+  "emission": 0.0,
+  "albedo": "02e7485ac4d34f36aa5273ad6dc53938__Stalagmites_ThirdGroup_copy000_albedo.png",
+  "normal": "75c18ebd629c4affb6489cb073aef190_N_Stalagmites_ThirdGroup_copy000_normal.png",
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "UW_Misc": {
+  "emission": 0.0,
+  "albedo": "9030b96be06f4fc78dabeb82f2a35967_RGB_MiscUV_tga.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ },
+ "UW_Palace": {
+  "emission": 0.0,
+  "albedo": "3bc27f0ac9ee4c408dbe49b455a8a9eb_RGB_Palace_Tex_tga_png.png",
+  "normal": null,
+  "alpha": null,
+  "emissionMap": null,
+  "colour": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   1.0
+  ]
+ }
+}

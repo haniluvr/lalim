@@ -19,7 +19,7 @@ namespace Lalim.Challenges.Gathering
     /// Its body is wide, so it can't follow the diver into narrow crevices. It never enters the
     /// spawn lagoon (west of <see cref="_safeBeforeX"/>).
     /// </summary>
-    public class Predator : MonoBehaviour
+    public class Predator : MonoBehaviour, IHunter
     {
         public enum Mode { Patrol, Chase, Search, Retreat }
 
@@ -133,8 +133,21 @@ namespace Lalim.Challenges.Gathering
             _waypoint = NearestWaypoint();
         }
 
-        private void OnEnable() { if (!_active.Contains(this)) _active.Add(this); SetMode(Mode.Patrol); }
-        private void OnDisable() => _active.Remove(this);
+        private void OnEnable() { if (!_active.Contains(this)) _active.Add(this); Hunters.Register(this); SetMode(Mode.Patrol); }
+        private void OnDisable() { _active.Remove(this); Hunters.Unregister(this); }
+
+        // IHunter (the alert UI)
+        public Vector3 Position => transform.position;
+        public bool IsHunting => CurrentMode == Mode.Chase;
+        float IHunter.Threat
+        {
+            get
+            {
+                PlayerController player = PlayerController.Instance;
+                if (player == null) return 0f;
+                return Mathf.InverseLerp(_giveUpRange, _biteRange, Vector3.Distance(transform.position, player.transform.position));
+            }
+        }
 
         // ───────────────────────── Brain ─────────────────────────
 

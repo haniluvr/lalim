@@ -47,14 +47,14 @@ namespace Lalim.EditorTools
         {
             // ── Ajuy ──
             new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_TrenchToVillage", S(680, 6), S(760, 3), S(825, 1)),
-            // North loop, in lesson order: village → Amihan (throw) → Lakan (sense) → village.
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_VillageToAmihan", S(882, 30), S(840, 90), S(815, 152)),
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_AmihanToLakan", S(833, 166), S(880, 163), S(926, 150)),
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_LakanToVillage", S(938, 124), S(925, 85), S(908, 32)),
-            // South loop: village → Inang Sela (patience) → Dalisay (the test) → village.
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_VillageToInangSela", S(908, -32), S(935, -70), S(957, -97)),
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_InangSelaToDalisay", S(955, -122), S(932, -160)),
-            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_DalisayToVillage", S(908, -165), S(895, -100), S(893, -35)),
+            // North loop, in lesson order: village → Camila (throw) → Roderick (sense) → village.
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_VillageToCamila", S(882, 30), S(840, 90), S(815, 152)),
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_CamilaToRoderick", S(833, 166), S(880, 163), S(926, 150)),
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_RoderickToVillage", S(938, 124), S(925, 85), S(908, 32)),
+            // South loop: village → Nanay Emcy (patience) → Enriko (the test) → village.
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_VillageToNanayEmcy", S(908, -32), S(935, -70), S(957, -97)),
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_NanayEmcyToEnriko", S(955, -122), S(932, -160)),
+            new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_EnrikoToVillage", S(908, -165), S(895, -100), S(893, -35)),
             new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_VillageToGate", S(925, 10), S(1010, 26), S(1145, 3)),
             new Route("Zone2_Ajuy/Currents_Ajuy", "Tide_Ajuy_GateToVillage", S(1142, -12), S(1040, -30), S(925, -12)),
             // Back west to Trench A, south of the inbound lane (which bends north over the sand bar),

@@ -58,6 +58,8 @@ namespace Lalim.Challenges.Relocation
         [SerializeField, Min(0.5f)] private float _biteReach = 1.5f;
         [SerializeField, Min(0.1f)] private float _rearSeconds = 0.7f;
         [SerializeField, Min(0.1f)] private float _lungeSeconds = 0.9f;
+        [Tooltip("How long the waking roar lasts before the chase (its roar animation, attack 4, runs about this long).")]
+        [SerializeField, Min(0.5f)] private float _roarSeconds = 3.3f;
         [SerializeField, Min(1f)] private float _lungeSpeedScale = 2.4f;
         [SerializeField, Min(0.5f)] private float _recoverSeconds = 4f;
 
@@ -603,7 +605,7 @@ namespace Lalim.Challenges.Relocation
             CameraController.Instance?.Shake(0.6f, 2.4f);
             // It rears up out of its coil while it roars.
             Vector3 from = transform.position, up = from + Vector3.up * _body.Thickness * 3f;
-            for (float t = 0f; t < 2.2f; t += Time.deltaTime)
+            for (float t = 0f; t < _roarSeconds; t += Time.deltaTime)
             {
                 transform.position = Vector3.Lerp(from, up, Mathf.SmoothStep(0f, 1f, t / 1.2f));
                 yield return null;
@@ -874,6 +876,7 @@ namespace Lalim.Challenges.Relocation
             if (dt <= 0f) return;
             UpdateGlow(dt);
             UpdateHum(dt);
+            UpdateAnimation();
             PushDiverOut();
             PlayerController diverPc = PlayerController.Instance;
             UpdateChaseAudio(dt, diverPc != null ? Vector3.Distance(transform.position, diverPc.transform.position) : float.MaxValue);
@@ -969,6 +972,23 @@ namespace Lalim.Challenges.Relocation
                         StartChase();
                     break;
             }
+        }
+
+        // The model's own animations (its head, jaw and flippers; the body still follows the path its
+        // head swims): attack 4 for the roar that starts the hunt, the underwater swim while it
+        // chases, attack 1 for each strike. Everything else holds the rest pose.
+        private string _clipState;
+
+        private void UpdateAnimation()
+        {
+            string want = Current == State.Roaring ? "Roar"
+                        : Current == State.Chase ? "Swim"
+                        : Current == State.Strike ? "Attack"
+                        : "Rest";
+            _body.JawFromClip = Current == State.Roaring || Current == State.Strike;
+            if (want == _clipState) return;
+            _clipState = want;
+            _body.PlayClip(want, want == "Attack" ? 0.12f : 0.3f);
         }
 
         // The body's colliders stop the diver swimming in, but a moving body doesn't push a

@@ -1,0 +1,135 @@
+{
+ "materials": {
+  "kori_body": {
+   "base": "Yumud_Diffuse_Texture_005.png",
+   "emission": "Yumud_be2020ab99e34e43a96a752b515350cd_RGB_sea_angel_mom_low_body_low1_Emissive.png",
+   "alpha": "Yumud_a46906110e3148938545ac7253b9015d_A_sea_angel_mom_low_body_low1_OP.png",
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 2.0,
+   "blended": true,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  },
+  "eye_brow": {
+   "base": "Yumud_Diffuse_Texture_003.png",
+   "emission": "Yumud_53b51e6df83c4ed5afdaf0960beddfa4_RGB_sea_angel_mom_low_eye_brown_low2_Emissive.png",
+   "alpha": null,
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 2.0,
+   "blended": false,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  },
+  "aiStandardSurface2": {
+   "base": "Yumud_Diffuse_Texture_006.png",
+   "emission": "Yumud_0e39ddeea62042e5b54f77965cc32a3a_RGB_sea_angel_mom_low_hair_low1_Emissive.png",
+   "alpha": "Yumud_6b4c3062c5554834a7ec964b1e8e7c99_A_sea_angel_mom_low_hair_low1_OP.png",
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 2.0,
+   "blended": true,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  },
+  "wing": {
+   "base": "Yumud_Diffuse_Texture_001.png",
+   "emission": "Yumud_9cf9b5560ae0414fbd1f0d43d610d4d2_RGB_sea_angel_mom_low_wing_low1_Emissive.png",
+   "alpha": "Yumud_8f2ba9d0333c4b4cbaaacfde024e9039_A_sea_angel_mom_low_wing_low1_OP.png",
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 2.0,
+   "blended": true,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  },
+  "skull": {
+   "base": "Yumud_Diffuse_Texture_002.png",
+   "emission": "Yumud_e3b2132fbe994d7bb9fcf52c8b1c6348_RGB_sea_angel_mom_low_skull_low1_Emissive.png",
+   "alpha": "Yumud_Diffuse_Texture_022.png",
+   "alphaFromAlphaChannel": true,
+   "emissionStrength": 4.0,
+   "blended": false,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  },
+  "heart": {
+   "base": null,
+   "emission": null,
+   "alpha": null,
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 8.0,
+   "blended": false,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.6000000238418579,
+   "emisWhite": 0.0
+  },
+  "aiStandardSurface1": {
+   "base": "Yumud_Diffuse_Texture_004.png",
+   "emission": null,
+   "alpha": null,
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 5.0,
+   "blended": false,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.6000000238418579,
+   "emisWhite": 0.0
+  },
+  "brow": {
+   "base": "Yumud_Diffuse_Texture_003.png",
+   "emission": "Yumud_53b51e6df83c4ed5afdaf0960beddfa4_RGB_sea_angel_mom_low_eye_brown_low2_Emissive.png",
+   "alpha": null,
+   "alphaFromAlphaChannel": false,
+   "emissionStrength": 2.0,
+   "blended": false,
+   "baseDark": 0.10000000149011612,
+   "baseWhite": 0.550000011920929,
+   "emisDark": 0.11999999731779099,
+   "emisWhite": 0.0
+  }
+ },
+ "renderers": {
+  "1": [
+   "kori_body"
+  ],
+  "0": [
+   "eye_brow"
+  ],
+  "hair_low_aiStandardSurface2_0": [
+   "aiStandardSurface2"
+  ],
+  "wing_low_wing_0": [
+   "wing"
+  ],
+  "skull_low_skull_0": [
+   "skull"
+  ],
+  "heart_low_heart_0": [
+   "heart"
+  ],
+  "eye_left_low_aiStandardSurface1_0": [
+   "aiStandardSurface1"
+  ],
+  "eye_right_low_aiStandardSurface1_0": [
+   "aiStandardSurface1"
+  ],
+  "eye_brown_brow_0": [
+   "brow"
+  ]
+ },
+ "fbx": "Yumud.fbx",
+ "mb": 7.41,
+ "frames": [
+  1,
+  260
+ ]
+}

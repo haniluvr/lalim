@@ -7,12 +7,12 @@ using Lalim.UI;
 namespace Lalim.Challenges.Gathering
 {
     /// <summary>
-    /// Danger feedback for Caluya's predators: the screen edges tint red while one is chasing,
+    /// Danger feedback for anything hunting the diver (Caluya's predators, the Mindanao syokoys; see Hunters): the screen edges tint red while one is chasing,
     /// stronger and pulsing faster as it closes in, and a small "Hidden" tag shows while the diver
     /// is in cover (or riding the dugong) with a predator nearby. A predator within warning range
-    /// gets an arrow on a ring around the diver pointing at it (amber while it patrols, red while
-    /// it hunts you), where the eye already is rather than at the screen edge under the HUD, and a
-    /// bite flashes the screen red. Hiding spots nearby show a soft closed-eye marker ("HIDE HERE"
+    /// gets an arrow pointing at it (amber while it patrols, red while it hunts you). The arrows ride an
+    /// unseen wide oval round the middle of the screen (no ring is drawn, 2026-11-26), where the eye
+    /// already is rather than at the screen edge under the HUD, and a bite flashes the screen red. Hiding spots nearby show a soft closed-eye marker ("HIDE HERE"
     /// up close) so the diver knows where cover is. Sits under the HUD; built at runtime, so it
     /// needs no art.
     /// </summary>
@@ -26,8 +26,11 @@ namespace Lalim.Challenges.Gathering
 
         private const float WarnRange = 30f;       // metres: a patrolling predator this close gets an arrow
         private const int MaxArrows = 3;
-        private const float RingRadius = 165f;     // canvas units around the diver
-        private Image _ring;
+        // The oval the arrows ride on, round the screen's centre, as fractions of the canvas (the user's sketch:
+        // about a sixth of the width to each side, a little under a quarter of the height up and down).
+        private const float OvalHalfWidth = 0.16f;
+        private const float OvalHalfHeight = 0.23f;
+        private System.Func<bool> _hiddenCheck;
 
         // Hiding-spot markers.
         private const float MarkerRange = 45f;      // metres: spots this close show their marker
@@ -52,9 +55,11 @@ namespace Lalim.Challenges.Gathering
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _instance = null;
 
-        public static void Ensure(AudioClip tensionLoop = null, AudioClip hiddenHeartbeat = null)
+        /// <param name="hiddenCheck">When the "Hidden" tag and heartbeat count the diver as hidden; by default
+        /// <see cref="HidingZone.PlayerHidden"/> (the syokoy mazes pass their own rule: no lit Pearl, the bubble hides).</param>
+        public static void Ensure(AudioClip tensionLoop = null, AudioClip hiddenHeartbeat = null, System.Func<bool> hiddenCheck = null)
         {
-            if (_instance != null) return;
+            if (_instance != null) { _instance._hiddenCheck = hiddenCheck; return; }
             var go = new GameObject("[PredatorAlert]", typeof(Canvas), typeof(CanvasScaler));
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -68,6 +73,7 @@ namespace Lalim.Challenges.Gathering
             _instance.BuildMarkers();
             _instance.BuildWarnings();
             _instance.BuildAudio(tensionLoop, hiddenHeartbeat);
+            _instance._hiddenCheck = hiddenCheck;
         }
 
         public static void Remove()
@@ -122,6 +128,9 @@ namespace Lalim.Challenges.Gathering
 
         private void OnBit(Predator p, bool harmed) => _flashLevel = harmed ? 1f : 0.4f;
 
+        /// <summary>Flash the screen red (a hunter other than a Predator struck: a syokoy's grab).</summary>
+        public static void Flash(float level) { if (_instance != null) _instance._flashLevel = Mathf.Max(_instance._flashLevel, level); }
+
         private void BuildWarnings()
         {
             var flash = new GameObject("BiteFlash", typeof(RectTransform));
@@ -134,16 +143,6 @@ namespace Lalim.Challenges.Gathering
             _flash.sprite = VignetteSprite();
             _flash.color = new Color(1f, 0.05f, 0.03f, 0f);
             _flash.raycastTarget = false;
-
-            var ring = new GameObject("DangerRing", typeof(RectTransform));
-            ring.transform.SetParent(transform, false);
-            var rrt = (RectTransform)ring.transform;
-            rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);
-            rrt.sizeDelta = Vector2.one * (RingRadius * 2f + 30f);
-            _ring = ring.AddComponent<Image>();
-            _ring.sprite = GlassSprites.AlertRing;
-            _ring.color = new Color(Hunting.r, Hunting.g, Hunting.b, 0f);
-            _ring.raycastTarget = false;
 
             for (int i = 0; i < MaxArrows; i++)
             {
@@ -169,37 +168,41 @@ namespace Lalim.Challenges.Gathering
             return RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, sp, null, out local);
         }
 
-        /// <summary>Arrows on a ring around the diver, each pointing toward a nearby predator.</summary>
+        /// <summary>Arrows on the oval round the screen's centre, each pointing toward a nearby predator
+        /// (the bearing is taken from the diver; the oval is only where the arrows sit).</summary>
         private void UpdateArrows(bool hudUp)
         {
             Camera cam = Camera.main;
             var player = Mechanics.PlayerController.Instance;
             int used = 0;
-            float ringLevel = 0f;
             Vector2 centre = Vector2.zero;
+            Rect canvas = ((RectTransform)transform).rect;
+            float ovalX = Mathf.Max(1f, canvas.width * OvalHalfWidth), ovalY = Mathf.Max(1f, canvas.height * OvalHalfHeight);
             if (hudUp && cam != null && player != null && ToCanvas(cam, player.transform.position, out centre))
             {
                 Vector3 me = player.transform.position;
-                foreach (Predator pr in Predator.Active)
+                foreach (IHunter pr in Hunters.All)
                 {
                     if (used >= MaxArrows) break;
-                    bool hunting = pr.CurrentMode == Predator.Mode.Chase;
-                    float d = Vector3.Distance(pr.transform.position, me);
+                    bool hunting = pr.IsHunting;
+                    float d = Vector3.Distance(pr.Position, me);
                     if (!hunting && d > WarnRange) continue;
                     // In front of the camera: point at it on screen. Behind: the top-down bearing
                     // from the camera's view (ahead = up, behind = down), so it never flips.
                     Vector2 dir;
-                    if (ToCanvas(cam, pr.transform.position, out Vector2 at) && (at - centre).sqrMagnitude > 1f) dir = at - centre;
+                    if (ToCanvas(cam, pr.Position, out Vector2 at) && (at - centre).sqrMagnitude > 1f) dir = at - centre;
                     else
                     {
-                        Vector3 v = cam.transform.InverseTransformDirection(pr.transform.position - me);
+                        Vector3 v = cam.transform.InverseTransformDirection(pr.Position - me);
                         dir = new Vector2(v.x, v.z);
                     }
                     if (dir.sqrMagnitude < 0.0001f) dir = Vector2.down;
                     dir.Normalize();
                     Image a = _arrows[used++];
                     a.enabled = true;
-                    a.rectTransform.anchoredPosition = centre + dir * RingRadius;
+                    // On the oval, along the bearing: the point of the ellipse in that direction.
+                    float onOval = 1f / Mathf.Sqrt((dir.x / ovalX) * (dir.x / ovalX) + (dir.y / ovalY) * (dir.y / ovalY));
+                    a.rectTransform.anchoredPosition = dir * onOval;
                     a.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
                     float near = Mathf.InverseLerp(WarnRange, 6f, d);
                     float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * (hunting ? 12f : 5f));
@@ -207,15 +210,9 @@ namespace Lalim.Challenges.Gathering
                     c.a = Mathf.Lerp(0.45f, 1f, near) * pulse;
                     a.color = c;
                     a.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1.25f, near) * (pr.IsAttacking ? 1.2f : 1f);
-                    ringLevel = Mathf.Max(ringLevel, hunting ? Mathf.Lerp(0.7f, 0.9f, near) : 0.55f);
                 }
             }
             for (int i = used; i < MaxArrows; i++) _arrows[i].enabled = false;
-            // The ring the arrows ride on, around the diver: amber while a predator patrols near, red while hunted.
-            _ring.rectTransform.anchoredPosition = centre;
-            Color rc = used > 0 && ringLevel > 0.6f ? Hunting : Patrol;
-            rc.a = Mathf.MoveTowards(_ring.color.a, ringLevel, Time.unscaledDeltaTime * 3f);
-            _ring.color = rc;
 
             _flashLevel = Mathf.MoveTowards(_flashLevel, 0f, Time.unscaledDeltaTime * 2.2f);
             Color f = _flash.color;
@@ -312,7 +309,7 @@ namespace Lalim.Challenges.Gathering
                     _markers[i].anchoredPosition = at + Vector2.up * Mathf.Sin(Time.unscaledTime * 1.6f + i) * 4f;
                     _markers[i].localScale = Vector3.one * Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(10f, MarkerRange, d));
                     // Brighter while something hunts the diver: that's when cover matters.
-                    if (Predator.Threat > 0.05f) target = Mathf.Min(1f, target + 0.25f);
+                    if (Hunters.Threat > 0.05f) target = Mathf.Min(1f, target + 0.25f);
                 }
                 else _markerGroups[i].alpha = 0f;   // nothing here (or behind the camera): don't fade across
                 _markerGroups[i].alpha = Mathf.MoveTowards(_markerGroups[i].alpha, target, step);
@@ -360,7 +357,7 @@ namespace Lalim.Challenges.Gathering
         private void Update()
         {
             bool hudUp = HUDController.Instance == null || HUDController.Instance.IsShowing;
-            float threat = hudUp ? Predator.Threat : 0f;
+            float threat = hudUp ? Hunters.Threat : 0f;
             _shown = Mathf.MoveTowards(_shown, threat, Time.unscaledDeltaTime * 2.5f);
             float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * Mathf.Lerp(4f, 11f, _shown));
             Color c = _edges.color;
@@ -368,11 +365,12 @@ namespace Lalim.Challenges.Gathering
             _edges.color = c;
 
             bool near = false;
-            if (HidingZone.PlayerHidden && Mechanics.PlayerController.Instance != null)
+            bool hidden = _hiddenCheck != null ? _hiddenCheck() : HidingZone.PlayerHidden;
+            if (hidden && Mechanics.PlayerController.Instance != null)
             {
                 Vector3 p = Mechanics.PlayerController.Instance.transform.position;
-                foreach (Predator pr in Predator.Active)
-                    if ((pr.transform.position - p).sqrMagnitude < 30f * 30f) { near = true; break; }
+                foreach (IHunter pr in Hunters.All)
+                    if ((pr.Position - p).sqrMagnitude < 30f * 30f) { near = true; break; }
             }
             _hidden.alpha = Mathf.MoveTowards(_hidden.alpha, hudUp && near ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             UpdateAudio();

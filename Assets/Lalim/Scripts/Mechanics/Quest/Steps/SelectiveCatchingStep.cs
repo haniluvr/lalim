@@ -231,7 +231,7 @@ namespace Lalim.Mechanics.Quest
                     break;
                 }
                 case Stage.TestBrief:
-                    SetObjective("Return to the Kataw Elder in the village square.");
+                    SetObjective("Return to Tatay Jose in the village square.");
                     if (_elder != null)
                     {
                         ObjectiveTracker.Instance?.SetObjective(_elder.transform);

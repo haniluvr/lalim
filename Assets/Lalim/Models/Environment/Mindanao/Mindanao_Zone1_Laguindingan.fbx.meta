@@ -1,0 +1,699 @@
+fileFormatVersion: 2
+guid: e351b0cd0d6274d54af933affcd64d26
+ModelImporter:
+  serializedVersion: 24501
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BrownFish.001
+    second: {fileID: 2100000, guid: af8276c07b1fb4eee939aa5dee95d088, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals
+    second: {fileID: 2100000, guid: 20b43128ebbcf4ea9b88433c48d15c08, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_13_14_15_16
+    second: {fileID: 2100000, guid: 69131d81f1be941af98006faaabc81c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_1_5_8_9
+    second: {fileID: 2100000, guid: 06674efe0112245f3b2541bdc22f604a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_2_7_10_12
+    second: {fileID: 2100000, guid: b8175bdadd719499795fc288e86a7d0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_3and6
+    second: {fileID: 2100000, guid: 883629165b58e4425b6b031cdfa518a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_3and6_Version2
+    second: {fileID: 2100000, guid: 823cb93b6b7254f4cbec00e27a2d981f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Corals_tussock
+    second: {fileID: 2100000, guid: d38cf3cf34e964c028465f95045b7fb5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Seaweed
+    second: {fileID: 2100000, guid: c11f7591be32b4a2a91f7b9560454214, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CR_Shells
+    second: {fileID: 2100000, guid: 3d3ec2cb7ee0348e5908a9770f5b571f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClownFishBlack.001
+    second: {fileID: 2100000, guid: 40beb194a2a004d21920699d10512b8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClownFishOrange.001
+    second: {fileID: 2100000, guid: 9452b0524bc0a41c598a879220814f10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ClownFishWhite.001
+    second: {fileID: 2100000, guid: 884bcfbafa4624aaba7c89a64dbe22cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral
+    second: {fileID: 2100000, guid: 47482fd6a821b4f7dad0ed8c70bab523, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.001
+    second: {fileID: 2100000, guid: 516e00606c9ca4714ac0742c17e30174, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.002
+    second: {fileID: 2100000, guid: e88075ef6825142cba5478dc099432fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.003
+    second: {fileID: 2100000, guid: 60c55be87991c495f84cf1542c4be1e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.004
+    second: {fileID: 2100000, guid: 6a53ed8b7209f493882292144db0e4a6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.005
+    second: {fileID: 2100000, guid: 5af47a6c5968d4d929483004b01eedc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coral.006
+    second: {fileID: 2100000, guid: 28548410e07674bb5a359d3fd7b60e54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CrabRed
+    second: {fileID: 2100000, guid: 8a9a8057ca88440c08f304531b0fcea4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CrabWhite
+    second: {fileID: 2100000, guid: 445d1d2bb44ad4c7ebe1b7250e28694c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DoryBlack.001
+    second: {fileID: 2100000, guid: c90afcdc9580e4749b24fac2f702bed1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DoryBlue.001
+    second: {fileID: 2100000, guid: 36c40ab51e32843bcb2e942de07356cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DoryYellow.001
+    second: {fileID: 2100000, guid: 2d8f1501bd903491791e18fe6fc6abde, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fish.001
+    second: {fileID: 2100000, guid: 572401098abac477981f744f859e5748, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FishUnderside.001
+    second: {fileID: 2100000, guid: 8a40e7c69e4e94305bdaa196fdfc4a3c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lobster
+    second: {fileID: 2100000, guid: bf0a0234aee754ee988805462a6b4811, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Cave_Rock
+    second: {fileID: 2100000, guid: a6e948bdb52624afab9c26313ed854a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Crystal_Cyan
+    second: {fileID: 2100000, guid: d7cfb95f786874079af330794e1594de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Crystal_Violet
+    second: {fileID: 2100000, guid: 71ac299746fdd4df194336a8e58313de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_GiantClam_Cream
+    second: {fileID: 2100000, guid: f5d227cc59b6347f8a4740d6cfe5205a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_GiantClam_Teal
+    second: {fileID: 2100000, guid: e3ba393fe13e343f085bf80325544c71, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_GiantClam_Violet
+    second: {fileID: 2100000, guid: 4c2bd2d439d244a3a8fa45878d0ac8d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_SeaFan_Orange
+    second: {fileID: 2100000, guid: 28bd992c7eb284d8d96b0c751fb3c245, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_SeaFan_Pink
+    second: {fileID: 2100000, guid: 155f5c58d78624d51b775b7c4bbbd472, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_SeaFan_Purple
+    second: {fileID: 2100000, guid: a5beb097793af4aa7be9fecdd74cb855, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_SeaFan_Red
+    second: {fileID: 2100000, guid: f7401b07ce04c45c580b8173f8e07f63, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Staghorn_Lime
+    second: {fileID: 2100000, guid: d31f3ce6749ce4d64808c90d5a252124, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Staghorn_Pink
+    second: {fileID: 2100000, guid: 24e819b5b95ff48868c2d2dd31f7da17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Staghorn_Tan
+    second: {fileID: 2100000, guid: 861c8ec787dad474ba218e4e65fd2b9a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Staghorn_Violet
+    second: {fileID: 2100000, guid: 5ef35a38729a74b9b84b1fb4debcdce4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Table_Blue
+    second: {fileID: 2100000, guid: df70d96b04dfb4dd99faf28a9be24f3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Table_Gold
+    second: {fileID: 2100000, guid: da9e8954e380145d192fc82acfbf1d4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Table_Pink
+    second: {fileID: 2100000, guid: d9dc7cc2c82234ebbb5f9cf0f98722b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_Table_Teal
+    second: {fileID: 2100000, guid: 08977ac0ac70a4fb9b1323d923e7ea77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_TubeSponge_Cyan
+    second: {fileID: 2100000, guid: 9c1cce39c442a45e48577fbb86b51f4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_TubeSponge_Lime
+    second: {fileID: 2100000, guid: c047164bfba78459b8641cbe108dd029, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_TubeSponge_Magenta
+    second: {fileID: 2100000, guid: 4c8a9744567e842f9a01873530565c67, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_P_TubeSponge_Orange
+    second: {fileID: 2100000, guid: 0f805ccfb06424cc1a63a0589aa8ea41, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Rock_Z1_0
+    second: {fileID: 2100000, guid: 3ca5b6bee87c048e89c65193a5a4c38f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Rock_Z1_1
+    second: {fileID: 2100000, guid: 0cd6f8bbb47ce46348c38596ed76901a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Rock_Z1_2
+    second: {fileID: 2100000, guid: 9830fb47815a44253bce3f4bae28d643, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Clam_1
+    second: {fileID: 2100000, guid: 838b6343a006d4af0bcb97d0ff59dfc0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Anemone
+    second: {fileID: 2100000, guid: 333674a5d33f349aaba12744fd25a20c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Cluster_A
+    second: {fileID: 2100000, guid: e22454d7da17a40f7993953304c25ef6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Cluster_B
+    second: {fileID: 2100000, guid: 69b99f3e8972a4ef19d26bc7424637ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Coral_1B
+    second: {fileID: 2100000, guid: 5b3a60f7ab8d34a6fa5d03394bbd5f2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Coral_2
+    second: {fileID: 2100000, guid: a076754cde9534b5484a3c3317da5ffc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Coral_2B
+    second: {fileID: 2100000, guid: ccc1bd0f4c97e458c9269eddec9c2b15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Funnel
+    second: {fileID: 2100000, guid: 12d34836f533249c782d9a9251fcd837, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Kelp_1
+    second: {fileID: 2100000, guid: 09f1aac16d25941b597dd26a22718e33, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Kelp_2
+    second: {fileID: 2100000, guid: 091215a029e9a4f3ab6ff4ed80697dd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Seaweed_A
+    second: {fileID: 2100000, guid: b7f0f2e4bee114308a8d10bba771a10b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Seaweed_B1
+    second: {fileID: 2100000, guid: 6bf95454fda82425b80011251b43953b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Seaweed_B2
+    second: {fileID: 2100000, guid: aac986692ea19428d9f96177ca261c52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Sponge_1b
+    second: {fileID: 2100000, guid: 97e277d8974eb44859c5ea5cdbcf0f38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Sponge_2
+    second: {fileID: 2100000, guid: 365989b8fc66b4bc5a07bd2243d87173, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Plant_Sponge_3b
+    second: {fileID: 2100000, guid: 4776131630ca04c5b8aa3472ce21de7a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Whale_Ribs_A
+    second: {fileID: 2100000, guid: 84c3959b2b96a424ca20936b52966467, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Whale_Ribs_B
+    second: {fileID: 2100000, guid: f3e9597a921aa4955b59bc85c4879d39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Whale_Skull
+    second: {fileID: 2100000, guid: fd63afdafc6ae4d56914c32c34b1a934, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_SM_Whale_Spine
+    second: {fileID: 2100000, guid: 40f9e5c5ef3de4067aa85fa2c15b6f70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Cornucopia_Fountain
+    second: {fileID: 2100000, guid: d121ca6918d434b9ba3e299ef539db04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Cornucopia_Portal
+    second: {fileID: 2100000, guid: e2ec6e58601f545eba099cc2a8cdebb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Crystal
+    second: {fileID: 2100000, guid: be9800d0f315743bc8c9bbc3c228ccaf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Altar
+    second: {fileID: 2100000, guid: 3748586ae31814ad6998f9292b292c14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Boat
+    second: {fileID: 2100000, guid: 97a8bbb9b0a9d40d9bf191cb074ee535, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Crystal
+    second: {fileID: 2100000, guid: d4f35fb61695244d594a880f0eeb8251, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Islands
+    second: {fileID: 2100000, guid: 3382226769c88467899453b578238b07, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Lantern
+    second: {fileID: 2100000, guid: 7570311e8aa664b2490cca5047c3cbef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Leaves
+    second: {fileID: 2100000, guid: a92311d358d3e4abba6030c901fef2f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Liana
+    second: {fileID: 2100000, guid: c637b39308e234a1aaae2cdce4255d04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Portal
+    second: {fileID: 2100000, guid: c7c5bc293192e4257a9c2c509a8c3621, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Road
+    second: {fileID: 2100000, guid: a166fb4f209414e4f955315f8937b848, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Eternity_Tree
+    second: {fileID: 2100000, guid: cde24fb1078e545b29e0cc9aaec8ae02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_GlowIce
+    second: {fileID: 2100000, guid: 68e805e9fa8734e4d88c1bbd8464ef0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_GlowPatch
+    second: {fileID: 2100000, guid: eb3be2036f6c24e9c881b29ded147ecc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_IceCrystal
+    second: {fileID: 2100000, guid: 4e259bfd7ac1548239d82527dc646377, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Mine
+    second: {fileID: 2100000, guid: 546d5eae89bdd460ab7c3fa03b2c6bd1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Mushrooms
+    second: {fileID: 2100000, guid: bff058508fa5146fa9a8f9736b0402e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Ground
+    second: {fileID: 2100000, guid: ca4ee0aa0087144f6b3a90d3e53cd925, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Ivy
+    second: {fileID: 2100000, guid: bb3ef848ef6b04c58826dd76e753d81f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Marble
+    second: {fileID: 2100000, guid: 3df8b5c0950364309b51f7d66d8a1823, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Orb
+    second: {fileID: 2100000, guid: 4cdd5324e50b84800804148f83b393a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Pottery
+    second: {fileID: 2100000, guid: 2865f0c53233846e0b77726b4fc49178, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Oracle_Rug
+    second: {fileID: 2100000, guid: 0496dc79b5d474ffd90e7847378a0aba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Pillars
+    second: {fileID: 2100000, guid: 969005d8251eb48999a2605cfd87ee74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Sandstone
+    second: {fileID: 2100000, guid: b1e77db51577342c7a4e09962cc6d0da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Stalactites
+    second: {fileID: 2100000, guid: 9dc857936f10d47e095fd3305e86599a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_StalactitesW
+    second: {fileID: 2100000, guid: 8ab0ff4aca56148478df8c18659b3992, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Stalagmites1
+    second: {fileID: 2100000, guid: 867652fcc945c46f5a6a91858ad81c03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Stalagmites2
+    second: {fileID: 2100000, guid: 71e96b678a131409c9909ef36715c545, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MK_Stalagmites3
+    second: {fileID: 2100000, guid: 68b0078c3ff0642e8ad306d220a59be3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.004
+    second: {fileID: 2100000, guid: 50bc973e6af63455199fa84c210db246, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.005
+    second: {fileID: 2100000, guid: f6b9c23d52cb443189828c3df352ac32, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Octopus.001
+    second: {fileID: 2100000, guid: 21296204b7d854825b93cc6b44cf445d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OctopusSuckers.001
+    second: {fileID: 2100000, guid: c417f9c3de79345c590e35709bc37537, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RedPart.001
+    second: {fileID: 2100000, guid: fd2091ef6864b484fa3e154ca12be35c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SandDollar.002
+    second: {fileID: 2100000, guid: ebb328e2f645843a98f05c6cebc713e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Seaweed
+    second: {fileID: 2100000, guid: 09ce74810594146c2a5463343f880ae9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Starfish
+    second: {fileID: 2100000, guid: 0601c585a13464f819b0e76c9db4f7d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Turtle.001
+    second: {fileID: 2100000, guid: 043d887b765af4deebd0942e7593c37c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TurtleShell.001
+    second: {fileID: 2100000, guid: b6ff5c2b3c36144e995f18920e23345f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: UW_Misc
+    second: {fileID: 2100000, guid: 59e1d6f0358e64b2cae313dbd2001b53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: UW_Palace
+    second: {fileID: 2100000, guid: a42f58e371a39439280def03a6eb8c12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Underside.002
+    second: {fileID: 2100000, guid: 92d8fa209a1264c3bb99d4c362ea5ba3, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
