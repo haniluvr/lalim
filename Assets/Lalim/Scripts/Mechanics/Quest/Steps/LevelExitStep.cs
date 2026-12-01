@@ -56,11 +56,14 @@ namespace Lalim.Mechanics.Quest
             Region region = LevelFlowDirector.Instance != null ? LevelFlowDirector.Instance.Region : Region.Luzon;
             EventBus.Publish(new LevelCompletedEvent { Region = region });
 
-            // The next session should start in the teleport scene, not back in the tunnel.
+            // The first time through, the island group's branch scene comes first: the Waterline,
+            // then the Realm of Maguayan (the mutya offering). The next session starts there, not back
+            // in the tunnel.
             SaveData save = SaveManager.Instance != null ? SaveManager.Instance.CurrentSave : null;
+            string next = NextScene(save, region);
             if (save != null)
             {
-                save.lastSceneName = _nextScene;
+                save.lastSceneName = next;
                 save.lastCheckpointId = null;
             }
 
@@ -68,7 +71,19 @@ namespace Lalim.Mechanics.Quest
             Complete(); // records the step and auto-saves
 
             yield return new WaitForSeconds(_delayBeforeLoad);
-            SceneLoader.Ensure().LoadScene(_nextScene, true, _crossfadeIntoLoading);
+            SceneLoader.Ensure().LoadScene(next, true, _crossfadeIntoLoading);
+        }
+
+        /// <summary>The Waterline while this region's branch choice is still open (and the scene is in the build);
+        /// otherwise straight back to the Realm of Maguayan.</summary>
+        private string NextScene(SaveData save, Region region)
+        {
+            var branch = Lalim.Mechanics.Branch.BranchChoices.ForRegion(region);
+            bool open = save != null && !Lalim.Mechanics.Branch.BranchChoices.IsChosen(save, branch);
+            if (!open || !Application.CanStreamedLevelBeLoaded(GameConstants.Scenes.WATERLINE))
+                return Application.CanStreamedLevelBeLoaded(GameConstants.Scenes.MAGUAYAN) ? GameConstants.Scenes.MAGUAYAN : _nextScene;
+            Lalim.Mechanics.Branch.BranchChoices.Requested = branch;
+            return GameConstants.Scenes.WATERLINE;
         }
 
         private void DebugForceComplete() => OnExitReached();

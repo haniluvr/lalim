@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2450405208013680538
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7680802574475192358}
+  - component: {fileID: 2262114857155189235}
+  m_Layer: 0
+  m_Name: PF_TeleportBeam
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7680802574475192358
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2450405208013680538}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2262114857155189235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2450405208013680538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54bdf70cb7b844799a7a7d511eb26ddf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.TeleportBeamVfx
+  _beamMaterial: {fileID: 2100000, guid: 5ad6be1300a054a4c9090347c94227c0, type: 2}
+  _sleeveMaterial: {fileID: 2100000, guid: b657b685bfa9b4fc8a53a00cdd97edcb, type: 2}
+  _discMaterial: {fileID: 2100000, guid: c7b72fa3b63a546a0be08cf41aeafb79, type: 2}
+  _sparkleMaterial: {fileID: 2100000, guid: 338907de5ca294ed087f5c7d5e41e4a4, type: 2}
+  _height: 7
+  _beamRadius: 0.22
+  _sleeveRadius: 1.3
+  _sleeveHeight: 5
+  _discRadius: 1.6
+  _beamIntensity: 3
+  _sleeveIntensity: 1.2
+  _discIntensity: 0.9
+  _duration: 4.5
+  _playOnEnable: 0

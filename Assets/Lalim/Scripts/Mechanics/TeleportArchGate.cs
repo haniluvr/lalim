@@ -52,6 +52,12 @@ namespace Lalim.Mechanics
         public Region Region => _region;
         public bool IsOpen => _open;
 
+        /// <summary>
+        /// While true, open arches don't take the diver anywhere yet (Sirena still has something to
+        /// say first). Cleared by SirenaGuide when the talk ends or the scene unloads.
+        /// </summary>
+        public static bool EntryHeld { get; set; }
+
         private void Awake()
         {
             _renderer = GetComponent<Renderer>();
@@ -124,7 +130,7 @@ namespace Lalim.Mechanics
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!_open || _entering || !other.CompareTag(GameConstants.Tags.PLAYER)) return;
+            if (!_open || _entering || EntryHeld || !other.CompareTag(GameConstants.Tags.PLAYER)) return;
             StartCoroutine(Enter());
         }
 
@@ -132,7 +138,7 @@ namespace Lalim.Mechanics
         // check whether they are inside the arch (same approach as BarrierNotification).
         private void Update()
         {
-            if (!_open || _entering || _trigger == null || !_trigger.enabled) return;
+            if (!_open || _entering || EntryHeld || _trigger == null || !_trigger.enabled) return;
             PlayerController player = PlayerController.Instance;
             if (player == null) return;
             Vector3 p = player.transform.position;
