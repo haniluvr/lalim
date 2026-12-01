@@ -118,3 +118,14 @@ Assets/_Recovery.meta
 Assets/_AxisTest/
 Assets/_AxisTest.meta
 .obsidian/
+
+# AI-tool skill docs (kept on disk for local tools, not game content)
+.claude/skills/
+/skills/
+/blender-skills/
+/skills-lock.json
+
+# Personal and academic files at the repo root
+/*.docx
+/Reference/
+/MixamoUpload/
