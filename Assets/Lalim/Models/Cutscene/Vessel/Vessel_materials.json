@@ -1,0 +1,190 @@
+{
+ "Base Railings": {
+  "safe": "Base_Railings",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Base Ship": {
+  "safe": "Base_Ship",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Base Wood": {
+  "safe": "Base_Wood",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Cabin Furniture": {
+  "safe": "Cabin_Furniture",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Control Panel": {
+  "safe": "Control_Panel",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Doors": {
+  "safe": "Doors",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Dynamic Part": {
+  "safe": "Dynamic_Part",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Effect": {
+  "safe": "Effect",
+  "alpha": true,
+  "base": true,
+  "mask": true
+ },
+ "Electronics.001": {
+  "safe": "Electronics_001",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Engine": {
+  "safe": "Engine",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Floater": {
+  "safe": "Floater",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Glass": {
+  "safe": "Glass",
+  "alpha": true,
+  "base": true,
+  "mask": true,
+  "emission": true
+ },
+ "Interior furniture": {
+  "safe": "Interior_furniture",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Interior wall": {
+  "safe": "Interior_wall",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Bag": {
+  "safe": "Prop_Bag",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Book": {
+  "safe": "Prop_Book",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Prop Boxes": {
+  "safe": "Prop_Boxes",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Cloth": {
+  "safe": "Prop_Cloth",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Food": {
+  "safe": "Prop_Food",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Prop Junk": {
+  "safe": "Prop_Junk",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Prop Ladder and chair": {
+  "safe": "Prop_Ladder_and_chair",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Metallic Barrel": {
+  "safe": "Prop_Metallic_Barrel",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Picture": {
+  "safe": "Prop_Picture",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Prop Plywood": {
+  "safe": "Prop_Plywood",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Prop Radio and lamp": {
+  "safe": "Prop_Radio_and_lamp",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "emission": true,
+  "ao": true
+ },
+ "Prop Rope": {
+  "safe": "Prop_Rope",
+  "base": true,
+  "mask": true,
+  "ao": true
+ },
+ "Winch": {
+  "safe": "Winch",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ },
+ "Wooden Boat": {
+  "safe": "Wooden_Boat",
+  "base": true,
+  "mask": true,
+  "normal": true,
+  "ao": true
+ }
+}
