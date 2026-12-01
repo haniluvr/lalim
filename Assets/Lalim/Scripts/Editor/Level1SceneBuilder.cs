@@ -103,6 +103,7 @@ namespace Lalim.EditorTools
             EnsureDialogueUI(report);
             // Bubbles, post-processing + underwater sky, and marine life (prefabs shared by every level).
             report.Append(EnvironmentPrefabsBuilder.AddToLuzon());
+            report.Append(EnsureWaterSurface());
             Add<ZoneBannerUI>(root).EditorSetFont(AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Lalim/Fonts/PlusJakartaSans-Medium SDF Padded.asset"));
             Add<AchievementService>(root);
             var director = Add<LevelFlowDirector>(root);
@@ -181,12 +182,12 @@ namespace Lalim.EditorTools
             trash.EditorSetupTrash(env, z1.ToxicVolume.GetComponent<Collider>());
             trash.EditorSetupProfile(profiles["TrashCollection"]);
             z1Steps.Add(trash);
-            // After the trash the player swims back and talks: Amansinaya hands over the kit (1st reward).
+            // After the trash the player swims back and talks, then sorts at her altar. (The Water
+            // Sampling Kit isn't given here any more: the Sirena gives it in the tutorial.)
             var trashTalk = Step<DialogueStep>(z1, "03_TrashDoneTalk", "luzon_z1_trash_talk", "Return to Amansinaya.");
             trashTalk.EditorSetupDialogue(DialogueStep.Kind.Talk, Level1DialogueScripts.BarkTrashDone);
             trashTalk.EditorSetBoxOpen(false);
             z1Steps.Add(trashTalk);
-            z1Steps.Add(Grant(z1, "04_WaterKit", "luzon_z1_kit", WaterKitId, "Tool Received", "Water Sampling Kit"));   // listed in the Quest Complete toast
             var sort = Step<SegregationStep>(z1, "05_Sorting", "luzon_z1_sort", "Lay each piece in its rightful bowl.");
             sort.EditorSetupSegregation(altar, trash, stand);
             sort.EditorSetupProfile(profiles["Sorting"]);
@@ -549,6 +550,31 @@ namespace Lalim.EditorTools
             }
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             return report.ToString();
+        }
+
+        // The water overhead, as in the tutorial: the surface just above the tallest wall (16.3 m), centred on
+        // the map and wide enough to reach past the fog; caustics bright in Zone 1's shallows (about 5 m
+        // down), fading through Zone 2, gone by Zone 3 and the well.
+        private static readonly Vector2 SurfaceCentre = new Vector2(-23.92f, 33f);   // before _offset (world x -153 today)
+        private const float SurfaceY = 18.5f, SurfaceSize = 500f, CeilingBelowSurface = 1.2f;
+        private const float CausticsFullAboveY = -8f, CausticsGoneBelowY = -30f;
+
+        [MenuItem("Tools/Lalim/Level 1/Water Surface And Caustics")]
+        private static void WaterSurfaceFromMenu()
+        {
+            if (EditorSceneManager.GetActiveScene().path != ScenePath) { Debug.LogWarning($"Open {ScenePath} first."); return; }
+            Transform env = Find("LuzonScene");
+            _offset = env != null ? env.position - LevelOrigin : Vector3.zero;
+            Debug.Log(EnsureWaterSurface());
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// <summary>The tutorial's water surface and seabed caustics (UnderwaterSurfaceBuilder), placed for Level 1.</summary>
+        public static string EnsureWaterSurface()
+        {
+            Vector2 centre = SurfaceCentre + new Vector2(_offset.x, _offset.z);
+            return UnderwaterSurfaceBuilder.BuildWaterSurface(centre, SurfaceY + _offset.y, SurfaceSize, CeilingBelowSurface)
+                 + UnderwaterSurfaceBuilder.BuildCaustics(null, CausticsFullAboveY + _offset.y, CausticsGoneBelowY + _offset.y);
         }
 
         private const string UnderwaterSkyMat = "Assets/Lalim/Materials/M_UnderwaterSky.mat";

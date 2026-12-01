@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Lalim.Mechanics;
 
@@ -21,6 +23,8 @@ namespace Lalim.Abilities
     ///                 (The same pose can hide the player from predators in a later minigame.)
     ///  - Resting:     Tidebond ran out — swims slowly nearby for the cooldown so "the dugong
     ///                 is tired" is something the player can see.
+    ///  - Circling (within Follow): a quest step can send it to swim rings round a spot, e.g. a
+    ///                 Tubod tile too heavy for the diver alone (CircleAround / StopCircling).
     ///
     /// No CharacterController or Rigidbody — it moves its own transform, clamped by UnderwaterBounds.
     /// </summary>
@@ -132,6 +136,11 @@ namespace Lalim.Abilities
             if (Instance == this) Instance = null;
         }
 
+        private void OnDisable()
+        {
+            _entrance = null;   // its coroutine stopped with it
+        }
+
         private void Start()
         {
             ResolvePlayer();
@@ -222,11 +231,142 @@ namespace Lalim.Abilities
             UpdateAnimSpeed(0f);
         }
 
-        public void ReleaseHold() => _holdSpot = null;
+        public void ReleaseHold()
+        {
+            if (_entrance != null) { _releaseAfterEntrance = true; return; }   // it settles first, then follows
+            _holdSpot = null;
+        }
+
+        /// <summary>True while the dugong is swimming its entrance (<see cref="SwimInAround"/>).</summary>
+        public bool IsArriving => _entrance != null;
+
+        /// <summary>
+        /// Its entrance when Sirena calls it (TeleportScene introduction): it swims in from
+        /// <paramref name="from"/>, spirals in and circles <paramref name="centre"/> (the diver)
+        /// <paramref name="laps"/> times at <paramref name="radius"/>, then eases into <paramref name="settle"/>
+        /// (its place beside the diver) and is held there. Counter-clockwise seen from above.
+        /// </summary>
+        public void SwimInAround(Vector3 from, Vector3 centre, Transform settle, int laps, float radius, float speed)
+        {
+            if (settle == null) return;
+            if (_entrance != null) StopCoroutine(_entrance);
+            _holdSpot = null;
+            _releaseAfterEntrance = false;
+            _velocity = Vector3.zero;
+            _entrance = StartCoroutine(Entrance(from, centre, settle, laps, radius, speed));
+        }
+
+        private IEnumerator Entrance(Vector3 from, Vector3 centre, Transform settle, int laps, float radius, float speed)
+        {
+            // The path in polar form round the centre: the angle only ever grows (two full laps plus
+            // whatever is needed to end at its place); the distance spirals in from where it starts to
+            // the circle and, at the end, out (or in) to its place. Sampled, then swum at an even speed.
+            Vector3 a = from - centre, b = settle.position - centre;
+            float thetaA = Mathf.Atan2(a.z, a.x), thetaB = Mathf.Atan2(b.z, b.x);
+            float rA = new Vector2(a.x, a.z).magnitude, rB = new Vector2(b.x, b.z).magnitude;
+            float sweep = Mathf.Repeat(thetaB - thetaA, Mathf.PI * 2f) + laps * Mathf.PI * 2f;
+            const float inShare = 0.12f, outShare = 0.12f;   // reach the circle within the first quarter turn (clear of the arches in front)
+            const int samples = 480;
+            var path = new List<Vector3>(samples + 1);
+            for (int i = 0; i <= samples; i++)
+            {
+                float u = (float)i / samples;
+                float th = thetaA + sweep * u;
+                float r = u < inShare ? Mathf.Lerp(rA, radius, Mathf.SmoothStep(0f, 1f, u / inShare))
+                        : u > 1f - outShare ? Mathf.Lerp(radius, rB, Mathf.SmoothStep(0f, 1f, (u - (1f - outShare)) / outShare))
+                        : radius;
+                float y = u < inShare ? Mathf.Lerp(a.y, 0f, Mathf.SmoothStep(0f, 1f, u / inShare))
+                        : u > 1f - outShare ? Mathf.Lerp(0f, b.y, Mathf.SmoothStep(0f, 1f, (u - (1f - outShare)) / outShare))
+                        : Mathf.Sin(u * laps * Mathf.PI * 2f) * 0.25f;   // a gentle rise and dip each lap
+                path.Add(centre + new Vector3(Mathf.Cos(th) * r, y, Mathf.Sin(th) * r));
+            }
+            var lengths = new float[path.Count];
+            for (int i = 1; i < path.Count; i++) lengths[i] = lengths[i - 1] + Vector3.Distance(path[i - 1], path[i]);
+            float total = lengths[lengths.Length - 1];
+
+            float s = 0f;
+            int seg = 1;
+            Quaternion settleRot = Quaternion.LookRotation(FlatForward(settle)) * Quaternion.Euler(_modelRotationOffset);
+            transform.position = from;
+            while (s < total)
+            {
+                float left = total - s;
+                float v = speed * Mathf.Clamp(left / 3.5f, 0.25f, 1f);   // slows into its place
+                s = Mathf.Min(total, s + v * Time.deltaTime);
+                while (seg < lengths.Length - 1 && lengths[seg] < s) seg++;
+                float k = Mathf.InverseLerp(lengths[seg - 1], lengths[seg], s);
+                Vector3 pos = Vector3.Lerp(path[seg - 1], path[seg], k);
+                Vector3 ahead = path[Mathf.Min(seg + 6, path.Count - 1)] - pos;
+                transform.position = pos;
+                if (ahead.sqrMagnitude > 0.0001f)
+                {
+                    // Lean into the turn while circling, level out as it settles.
+                    float lean = left > 3f ? -18f : -18f * (left / 3f);
+                    Quaternion swim = Quaternion.LookRotation(ahead.normalized) * Quaternion.Euler(0f, 0f, lean) * Quaternion.Euler(_modelRotationOffset);
+                    Quaternion want = left < 2.5f ? Quaternion.Slerp(settleRot, swim, left / 2.5f) : swim;
+                    transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-6f * Time.deltaTime));
+                }
+                UpdateAnimSpeed(v);
+                yield return null;
+            }
+
+            _entrance = null;
+            HoldAt(settle);
+            if (_releaseAfterEntrance) { _releaseAfterEntrance = false; _holdSpot = null; }
+        }
 
         public bool IsHeld => _holdSpot != null;
 
+        // ─────────────────────────────────────────────
+        // Circling a spot (a hint: "this one needs me")
+        // ─────────────────────────────────────────────
+
+        private bool _circling;
+        private Vector3 _circleCentre;
+        private float _circleRadius = 2.2f, _circleAngle;
+
+        /// <summary>True while it swims rings round a spot (see <see cref="CircleAround"/>).</summary>
+        public bool IsCircling => _circling;
+
+        /// <summary>
+        /// Leaves the diver's side and swims slow rings round <paramref name="centre"/>, e.g. a stone too heavy
+        /// for her alone, until <see cref="StopCircling"/>. Only while it follows: a Tidebond call, a rest or a
+        /// hold take over (and it goes back to its rings after, while still asked).
+        /// </summary>
+        public void CircleAround(Vector3 centre, float radius)
+        {
+            if (!_circling)
+            {
+                Vector3 d = transform.position - centre;
+                _circleAngle = Mathf.Atan2(d.z, d.x);
+            }
+            _circling = true;
+            _circleCentre = centre;
+            _circleRadius = Mathf.Max(1f, radius);
+        }
+
+        public void StopCircling() => _circling = false;
+
+        private void TickCircle()
+        {
+            const float lapSpeed = 4f;   // m/s round the ring: unhurried, easy to notice
+            float dt = Time.deltaTime;
+            _circleAngle += lapSpeed / _circleRadius * dt;
+            Vector3 goal = _circleCentre
+                           + new Vector3(Mathf.Cos(_circleAngle), 0f, Mathf.Sin(_circleAngle)) * _circleRadius
+                           + Vector3.up * (1f + Mathf.Sin(_circleAngle * 2f) * 0.3f);
+            Vector3 toGoal = goal - transform.position;
+            float dist = toGoal.magnitude;
+            float desiredSpeed = Mathf.Min(_maxFollowSpeed, Mathf.Max(lapSpeed, dist * _catchUpGain));
+            Vector3 desiredVelocity = dist > 0.05f ? toGoal / dist * desiredSpeed : Vector3.zero;
+            _velocity = Vector3.Lerp(_velocity, desiredVelocity, 1f - Mathf.Exp(-3f * dt));
+            Move(_velocity * dt);
+            FaceTravelDirection();
+        }
+
         private Transform _holdSpot;
+        private Coroutine _entrance;
+        private bool _releaseAfterEntrance;
 
         // ─────────────────────────────────────────────
         // Update
@@ -239,6 +379,7 @@ namespace Lalim.Abilities
             Vector3 playerMoved = _hasLastPlayerPos ? _player.position - _lastPlayerPos : Vector3.zero;
             _lastPlayerPos = _player.position;
             _hasLastPlayerPos = true;
+            if (_entrance != null) return;   // swimming its entrance
             if (_holdSpot != null && State != DugongState.Mounted && State != DugongState.Approaching)
             {
                 UpdateAnimSpeed(0f);   // a slow idle sway in place
@@ -247,7 +388,9 @@ namespace Lalim.Abilities
 
             switch (State)
             {
-                case DugongState.Follow: CarryInsideBarrier(playerMoved); TickFollow(_followBackDistance, _maxFollowSpeed); break;
+                case DugongState.Follow:
+                    if (_circling) { TickCircle(); break; }
+                    CarryInsideBarrier(playerMoved); TickFollow(_followBackDistance, _maxFollowSpeed); break;
                 case DugongState.Resting: TickResting(); break;
                 case DugongState.Approaching: TickApproach(); break;
             }

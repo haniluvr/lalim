@@ -321,6 +321,7 @@ namespace Lalim.Inventory
             _inventory[ItemType.Relic] = new List<string>(save.collectedRelicIds ?? new List<string>());
             _inventory[ItemType.Tool] = new List<string>(save.collectedToolIds ?? new List<string>());
             _inventory[ItemType.QuestItem] = new List<string>(save.collectedQuestItemIds ?? new List<string>());
+            Rebucket();
 
             _allItemLookup = new HashSet<string>();
             foreach (var kvp in _inventory)
@@ -329,6 +330,28 @@ namespace Lalim.Inventory
             }
 
             Debug.Log($"[Inventory] Restored: {RelicCount} relics, {ToolCount} tools, {QuestItemCount} quest items");
+        }
+
+        /// <summary>
+        /// Moves each saved item into the bucket of its current type, so an item whose type changed
+        /// between versions lands in the right list (the Water Sampling Kit was a Tool; it's a Relic).
+        /// </summary>
+        private void Rebucket()
+        {
+            if (_itemDatabase == null) return;
+            foreach (ItemType bucket in new List<ItemType>(_inventory.Keys))
+            {
+                List<string> ids = _inventory[bucket];
+                for (int i = ids.Count - 1; i >= 0; i--)
+                {
+                    ItemData data = _itemDatabase.GetItem(ids[i]);
+                    if (data == null) continue;
+                    ItemType target = GetStorageType(data.itemType);
+                    if (target == bucket) continue;
+                    if (!_inventory[target].Contains(ids[i])) _inventory[target].Add(ids[i]);
+                    ids.RemoveAt(i);
+                }
+            }
         }
 
         /// <summary>

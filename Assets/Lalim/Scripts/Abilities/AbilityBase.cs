@@ -162,6 +162,9 @@ namespace Lalim.Abilities
         {
             if (PlayerHealth.Instance != null && PlayerHealth.Instance.IsDead) return AbilityBlockReason.NotAllowedHere;
 
+            // Not taught yet in the tutorial.
+            if (!Tutorial.TutorialGate.IsAllowed(Id)) return AbilityBlockReason.NotAllowedHere;
+
             GameState state = GameManager.Instance != null ? GameManager.Instance.CurrentState : GameState.Exploring;
             if (state != GameState.Exploring && state != GameState.InChallenge) return AbilityBlockReason.NotAllowedHere;
 

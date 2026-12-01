@@ -1544,6 +1544,7 @@ GameObject:
   - component: {fileID: 82146975}
   - component: {fileID: 82146974}
   - component: {fileID: 82146976}
+  - component: {fileID: 82146977}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1660,6 +1661,31 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &82146977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 82146973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18c1e3cdf9e894a3f8cdd95c8defbf56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.SeabedCaustics
+  _shader: {fileID: 4800000, guid: c8484b59e48ef4c50ba0f7a7552471e8, type: 3}
+  _causticsTex: {fileID: 2800000, guid: b82a0d2938e72b640901e39b5c7bed56, type: 3}
+  _flowTex: {fileID: 2800000, guid: 9b71ddd05f523f549ada3a03e9a65984, type: 3}
+  _tileSize: 20
+  _resolution: 512
+  _base: 0.65
+  _gain: 2.4
+  _speed: 1
+  _flowIntensity: 0.3
+  _quietInside: {fileID: 0}
+  _fadeSeconds: 1.5
+  _fullAboveY: -8
+  _goneBelowY: -30
 --- !u!1 &83857779 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7088702846353178132, guid: 16af7100d83d74703a963501f03b838a,
@@ -1896,7 +1922,7 @@ MonoBehaviour:
   _relicPrefab: {fileID: 6968278694584430258, guid: e6864f4704c0d4e659d1c62bb28ff593,
     type: 3}
   _giftKey: relic_gift
-  _revealAtLine: 1
+  _revealAtLine: 2
   _toastBody: Woven Net Fragment
   _statue: {fileID: 0}
   _look:
@@ -3839,7 +3865,6 @@ Transform:
   - {fileID: 1755761134}
   - {fileID: 1106135866}
   - {fileID: 616241419}
-  - {fileID: 237293725}
   - {fileID: 1487723159}
   - {fileID: 1979406255}
   - {fileID: 1115517828}
@@ -3872,7 +3897,6 @@ MonoBehaviour:
   - {fileID: 1755761135}
   - {fileID: 1106135865}
   - {fileID: 616241420}
-  - {fileID: 237293726}
   - {fileID: 1487723160}
   - {fileID: 1979406256}
   - {fileID: 1115517829}
@@ -3906,7 +3930,7 @@ Transform:
   m_GameObject: {fileID: 168190528}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.51578, y: 44.189075, z: 25.695251}
+  m_LocalPosition: {x: -23.51578, y: 18.3, z: 25.695251}
   m_LocalScale: {x: 161.68001, y: 2, z: 263.19995}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7658,57 +7682,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1203522783272763252, guid: 16af7100d83d74703a963501f03b838a, type: 3}
---- !u!1 &237293724
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 237293725}
-  - component: {fileID: 237293726}
-  m_Layer: 0
-  m_Name: 04_WaterKit
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &237293725
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 237293724}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 166496760}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &237293726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 237293724}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13391628eca3f4bc0943fb866d25104b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.Quest.GrantItemStep
-  _stepId: luzon_z1_kit
-  _objectiveText: 
-  _boxOpen: 1
-  _itemId: 07_watersamplekit
-  _announceWithQuestComplete: 1
-  _toastTitle: Tool Received
-  _toastBody: Water Sampling Kit
 --- !u!1 &238800338 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1518703593161818605, guid: 16af7100d83d74703a963501f03b838a,
@@ -16493,118 +16466,201 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.StatueDialogueRouter
   _deityName: Amansinaya
   _questLines:
-  - speakerName: Amansinaya
-    text: Hush, little diver. Long ago the fisherfolk whistled to me before they
-      cast their nets, and I answered them with silver shoals.
+  - speakerName: 
+    text: 'Bani''s shallows should have been bright. She had seen the photos: seagrass,
+      fish, water clear enough to read in.'
     isPlayer: 0
     portrait: {fileID: 0}
-  - speakerName: Amansinaya
-    text: "\"Kasump\xE2 ak\xF3,\" they would say. \"I am your sworn friend.\" And
-      they never ate the first catch. They gave it back, so the sea would give again."
+    isNarration: 1
+  - speakerName: 
+    text: Now plastic hung in the water like dead leaves, and a grey film lay over
+      everything.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 1
+  - speakerName: 
+    text: The statue in the middle of it all was half buried in sand. As she came
+      closer, the water around it warmed, and breathed out.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 1
+  - speakerName: Amansinaya
+    text: You came. I was afraid you would hate me for it, child of the shore.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: '{player}'
-    text: "The water stings\u2026 and everything here is so grey."
+    text: That voice. You're the one who pulled me down.
     isPlayer: 1
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Amansinaya
-    text: Now the land sends down what it no longer wants. Plastic, glass, metal.
-      My shallows choke on it, and the water has turned to poison.
+    text: I am Amansinaya. It was my breath that took you from the storm. Forgive
+      an old woman. I had no one else to ask.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: '{player}'
+    text: You could have asked me first. Before you dragged me to the bottom of the
+      sea.
+    isPlayer: 1
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Amansinaya
-    text: Gather every piece you find. Leave nothing behind, not one shard.
+    text: Would you have come?
     isPlayer: 0
     portrait: {fileID: 0}
-  - speakerName: Amansinaya
-    text: If your eyes fail you, awaken the spirit sight. What is hidden will glow,
-      and a light will lead you to it.
+    isNarration: 0
+  - speakerName: 
+    text: She didn't answer. She honestly didn't know.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 1
   - speakerName: Amansinaya
-    text: When the shallows are clear, come back to me. Go, and be quick. The poison
-      does not wait.
+    text: "Long ago the fisherfolk whistled to me before they cast their nets. \"<i>Kasump\xE2
+      ak\xF3</i>,\" they said. \"I am your sworn friend.\""
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Amansinaya
+    text: They never ate the first catch. They gave it back, so the sea would give
+      again, and I answered them with silver.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Amansinaya
+    text: Now the shore sends down what it no longer wants. Plastic, glass, metal.
+      My shallows are choking on it.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Amansinaya
+    text: Gather every piece. If your eyes miss one, wake your spirit sight, and
+      what is hidden will glow and lead you to it.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Amansinaya
+    text: Come back to me when the shallows are clear. Quickly, child. The poison
+      doesn't wait.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
   _closingLines:
   - speakerName: Amansinaya
-    text: Haik, who once guided sailors through every storm, waits beyond the next
-      gate. His waters are sick in ways the eye cannot see.
+    text: Past the next gate the sea runs fast between the islands. Haik guided sailors
+      through it for a thousand years.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Amansinaya
-    text: That is what the kit is for. Let it see for you.
+    text: His waters are sick in a way no eye can see. Your kit can see it for you.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: '{player}'
-    text: I'll find him.
+    text: Water chemistry. I can do that.
     isPlayer: 1
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Amansinaya
-    text: Remember the fisherfolk's way, {player}. Take only what you need, and give
-      back the first of what you are given.
+    text: Remember the old way, {player}. Take only what you need, and give back
+      the first of what you are given.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: 
+    text: When she looked back from the gate, the statue had turned its face to watch
+      her go.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 1
   _idleLines:
   - speakerName: Amansinaya
-    text: The fisherfolk will whistle for me again one day. Go on, Haik is waiting.
+    text: Go on, child. Haik is waiting, and he was never a patient man.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   _barks:
-  - key: relic_gift
-    lines:
-    - speakerName: Amansinaya
-      text: Do you feel it? My shallows taste sweet again.
-      isPlayer: 0
-      portrait: {fileID: 0}
-    - speakerName: Amansinaya
-      text: Every shard lifted, every piece laid in its rightful bowl. You have a
-        fisherfolk's heart, {player}.
-      isPlayer: 0
-      portrait: {fileID: 0}
-    - speakerName: Amansinaya
-      text: Take this, the Radiant Conch. The fisherfolk blew it across the water
-        to call one another home.
-      isPlayer: 0
-      portrait: {fileID: 0}
-    - speakerName: '{player}'
-      text: "It's glowing\u2026 like there's light inside it."
-      isPlayer: 1
-      portrait: {fileID: 0}
-    - speakerName: Amansinaya
-      text: Keep it close. One day, waters far from here will need its call.
-      isPlayer: 0
-      portrait: {fileID: 0}
   - key: trash_done
     lines:
-    - speakerName: Amansinaya
-      text: Every piece gathered, not one shard left behind. Can you feel it? My
-        shallows breathe easier already.
+    - speakerName: 
+      text: '{player} pushed the last bottle into her bag. Her arms ached, and the
+        water already looked a little less grey.'
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 1
     - speakerName: Amansinaya
-      text: 'Take this. It reads the water''s hidden moods: its sourness, its salt,
-        its warmth.'
+      text: Every piece, and not one shard left behind. My shallows breathe easier
+        already.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Amansinaya
+      text: 'Now finish what you started. Plastic, glass, metal: lay each one in
+        its own bowl at my altar.'
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: '{player}'
-      text: "A water sampling kit\u2026 I'll keep it safe."
+      text: Sorted waste can be recycled. That's the point, isn't it?
       isPlayer: 1
       portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: Amansinaya
-      text: Waters beyond mine will need it. But first, finish what you started.
+      text: What is sorted can be made new. What is mixed is only buried. Yes. That
+        is the point.
       isPlayer: 0
       portrait: {fileID: 0}
-    - speakerName: Amansinaya
-      text: Plastic, glass, metal. Lay each piece in its rightful bowl at my altar.
-        What is sorted truly can be made new again.
+      isNarration: 0
+  - key: relic_gift
+    lines:
+    - speakerName: 
+      text: The last shard settled into its bowl. Somewhere beneath her, the seabed
+        sighed.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 1
+    - speakerName: Amansinaya
+      text: The water is sweet again. I can taste the river in it, the way it was
+        when Bani's fishers first sang to me.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Amansinaya
+      text: You have a fisher's heart, {player}, even if you came with a notebook
+        instead of a net.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Amansinaya
+      text: This is the Radiant Conch. The fisherfolk blew it across the water to
+        call one another home.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: '{player}'
+      text: There's light inside it.
+      isPlayer: 1
+      portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Amansinaya
+      text: Keep it near. One day, waters far from here will need its call.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
+  _talkPrelude: {fileID: 0}
   _talkPoint: {fileID: 1936409811}
   _dugongPoint: {fileID: 575387180}
   _talkCamera: {fileID: 1517495439}
   _frameWithin: 30
   _fadeSeconds: 0.35
+  _cutBetweenSpeakers: 1
+  _shotHold: 3
+  _diverLens: 45
+  _relicLens: 50
+  _coverage: 1
+  _twoShotLens: 30
   onIntroComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -27893,9 +27949,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87369b7795b5438a82edf3f47b116fbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.UnderwaterBounds
-  _boundsCenter: {x: -23.51578, y: -6.8109245, z: 25.695251}
-  _boundsSize: {x: 157.68001, y: 100, z: 259.19995}
+  _boundsCenter: {x: -23.51578, y: -19.755463, z: 25.695251}
+  _boundsSize: {x: 157.68001, y: 74.11092, z: 259.19995}
   _useSphericalBounds: 0
+  _useCylinderBounds: 0
+  _cylinderSegments: 32
   _generateColliders: 1
   _barrierThickness: 2
   _enableCurrentPushback: 1
@@ -30821,8 +30879,8 @@ Transform:
   m_GameObject: {fileID: 684757140}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 56.324226, y: -6.8109245, z: 25.695251}
-  m_LocalScale: {x: 2, y: 104, z: 263.19995}
+  m_LocalPosition: {x: 56.324226, y: -19.755463, z: 25.695251}
+  m_LocalScale: {x: 2, y: 78.11092, z: 263.19995}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 645797797}
@@ -31326,6 +31384,96 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -340649383027841525, guid: 16af7100d83d74703a963501f03b838a, type: 3}
+--- !u!1 &693423178
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 693423181}
+  - component: {fileID: 693423180}
+  - component: {fileID: 693423179}
+  m_Layer: 0
+  m_Name: WaterSurface
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &693423179
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693423178}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: cf32e3c3a695948038b5b4778db23a5a, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &693423180
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693423178}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &693423181
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693423178}
+  serializedVersion: 2
+  m_LocalRotation: {x: 1, y: 0, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: -152.99579, y: 18.5, z: 32.99525}
+  m_LocalScale: {x: 50, y: 1, z: 50}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &693492291 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5213459390447063058, guid: 16af7100d83d74703a963501f03b838a,
@@ -32538,8 +32686,8 @@ Transform:
   m_GameObject: {fileID: 743134933}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -103.35578, y: -6.8109245, z: 25.695251}
-  m_LocalScale: {x: 2, y: 104, z: 263.19995}
+  m_LocalPosition: {x: -103.35578, y: -19.755463, z: 25.695251}
+  m_LocalScale: {x: 2, y: 78.11092, z: 263.19995}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 645797797}
@@ -40438,95 +40586,153 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.StatueDialogueRouter
   _deityName: Haik
   _questLines:
-  - speakerName: Haik
-    text: "A traveller\u2026 Few find their way to me now. Sailors once called my
-      name before every voyage, and I calmed the storms in their path."
+  - speakerName: 
+    text: Past the gate the water ran fast and clear between the islands, like a
+      river. There were more kinds of fish than she could name, and she could name
+      a lot.
     isPlayer: 0
     portrait: {fileID: 0}
-  - speakerName: Haik
-    text: But no storm has frightened me like this one. It has no wind, no thunder.
-      It hides inside the water itself.
+    isNarration: 1
+  - speakerName: 
+    text: It looked healthy. That was what frightened her. Half the coral had gone
+      white as bone.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 1
+  - speakerName: Haik
+    text: A traveller. Few find their way to me now. Sailors once called my name
+      before every crossing, and I steered them past the storms.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Haik
+    text: But this storm has no wind and no thunder. It hides inside the water, and
+      I cannot steer around it.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: '{player}'
-    text: Amansinaya gave me this kit. She said your waters are sick in ways I can't
-      see.
+    text: Amansinaya said your waters are sick in a way no one can see. I have the
+      Sirena's kit.
     isPlayer: 1
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Haik
-    text: Then read them the way a navigator reads the sky. Three places in my waters
-      speak loudest. Test each one.
+    text: Then read the water the way a navigator reads the stars. Three places in
+      my waters speak loudest. Test each one.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Haik
     text: 'Healthy reef water is only a little bitter: a pH between 7.9 and 8.4.
       Its salt sits between 33 and 37 parts per thousand.'
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Haik
     text: 'It is warm, but never hot: 24 to 29 degrees. Any warmer and the coral
       sickens and turns white.'
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: '{player}'
+    text: Bleaching. The algae leave the coral when the water gets too hot.
+    isPlayer: 1
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Haik
-    text: Stop each needle when it sits in the green. Only a true reading can guide
-      a true course.
+    text: So you know the stars of this sky already. Stop each needle in the green.
+      A false reading is a false course.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   _closingLines:
   - speakerName: Haik
-    text: Go deeper, traveller. Neguno rules the waters past the last gate. He is
-      not as gentle as I am.
+    text: Past the last gate, the water belongs to Neguno. He is not as gentle as
+      I am.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Haik
+    text: When you meet him, traveller, ask before you take. He judges the asking.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
   _idleLines:
   - speakerName: Haik
-    text: Steady hands, true readings. Neguno is waiting below.
+    text: True readings, true course. Neguno is waiting below.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   _barks:
   - key: readings_done
     lines:
-    - speakerName: Haik
-      text: The water steadies under your hands. Sourness, salt and warmth, all as
-        they should be once more.
+    - speakerName: 
+      text: The last needle settled in the green. The old statue seemed to stand
+        a little straighter.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 1
     - speakerName: Haik
-      text: Now the reef can heal. Take these seeds. Clear the dead ground at each
-        place you tested, then plant them where the rock is clean.
+      text: Sourness, salt and warmth, all true again. The storm has lost its hiding
+        place.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Haik
+      text: Now the reef can heal. Here are seeds. Clear the dead ground where you
+        tested, then plant them where the rock is clean.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
   - key: relic_gift
     lines:
-    - speakerName: Haik
-      text: The young coral holds. One day fish will shelter here again, and sailors
-        will follow them home.
+    - speakerName: 
+      text: The young coral held. A single damselfish was already circling it, as
+        if it had claimed it.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 1
+    - speakerName: Haik
+      text: One day a whole school will shelter here, and sailors will follow the
+        fish home.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: Haik
       text: You read my waters truly, traveller, and then you healed what you read.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: Haik
-      text: Take my compass. Every sailor who called my name steered by it, and it
-        never once lied about the way home.
+      text: Take my <i>Paraluman</i>, my compass. Every sailor who called my name
+        steered by it, and it never once lied about the way home.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: '{player}'
-      text: I'll keep it safe.
+      text: Which way does it point?
       isPlayer: 1
       portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: Haik
-      text: Keep it steady, too. A day will come when you must find your way through
-        waters no one has charted.
+      text: Toward wherever you are needed. That is not always the same place as
+        home.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
+  _talkPrelude: {fileID: 0}
   _talkPoint: {fileID: 1187965490}
   _dugongPoint: {fileID: 1704010547}
   _talkCamera: {fileID: 1383252162}
   _frameWithin: 30
   _fadeSeconds: 0.35
+  _cutBetweenSpeakers: 1
+  _shotHold: 3
+  _diverLens: 45
+  _relicLens: 50
+  _coverage: 1
+  _twoShotLens: 30
   onIntroComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -48668,6 +48874,8 @@ MonoBehaviour:
   _boxOpen: 1
   _toastTitle: Quest Complete
   _toastBody: Haik's waters run true again
+  _shotSeconds: 6.5
+  _shotLens: 22
 --- !u!1 &1158630033 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2138836195053443040, guid: 16af7100d83d74703a963501f03b838a,
@@ -52506,6 +52714,8 @@ MonoBehaviour:
   _boxOpen: 1
   _toastTitle: Quest Complete
   _toastBody: Neguno's creatures swim free
+  _shotSeconds: 6.5
+  _shotLens: 22
 --- !u!1 &1284289815 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5817481036589200236, guid: 16af7100d83d74703a963501f03b838a,
@@ -55617,8 +55827,8 @@ Transform:
   m_GameObject: {fileID: 1384135471}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.51578, y: -6.8109245, z: -104.904724}
-  m_LocalScale: {x: 161.68001, y: 104, z: 2}
+  m_LocalPosition: {x: -23.51578, y: -19.755463, z: -104.904724}
+  m_LocalScale: {x: 161.68001, y: 78.11092, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 645797797}
@@ -67899,6 +68109,8 @@ MonoBehaviour:
   _boxOpen: 1
   _toastTitle: Quest Complete
   _toastBody: Amansinaya's shallows are clean again
+  _shotSeconds: 6.5
+  _shotLens: 22
 --- !u!1 &1602050211
 GameObject:
   m_ObjectHideFlags: 0
@@ -70855,81 +71067,142 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Mechanics.StatueDialogueRouter
   _deityName: Neguno
   _questLines:
-  - speakerName: Neguno
-    text: So. A child of the land comes to my waters. Do you know what happened to
-      the last one who came here only to take?
+  - speakerName: 
+    text: Coron's water was the clearest she had ever seen. Through it she could
+      make out an old warship on the bottom, furred with coral.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 1
+  - speakerName: 
+    text: 'And nets. Nets everywhere: torn, abandoned, hanging in the water, still
+      fishing.'
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 1
+  - speakerName: 
+    text: She remembered Haik's warning. Before she went any closer, she stopped
+      and bowed her head.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 1
   - speakerName: '{player}'
-    text: "\u2026No."
+    text: <i>Tabi po</i>. May I come in?
     isPlayer: 1
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Neguno
+    text: "\u2026You asked. The last child of the land who swam here did not ask.
+      He only took."
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
     text: His name was Kablay. He owned many boats, and rented them to poor fishers
       for more than they could ever pay.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
     text: When famine came, an old beggar knocked on his door. Kablay told him to
       go and jump into the sea.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
     text: The beggar was me. That night my storm took his house, and the sea took
       Kablay. He became the first shark.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: '{player}'
+    text: That seems like a lot, for being rude to a beggar.
+    isPlayer: 1
+    portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
-    text: 'Kablay is gone, but his greed is not. Look: nets cast and abandoned, still
-      fishing with no one left to haul them in.'
+    text: It was not for rudeness. It was for taking more than he needed, from people
+      who had nothing.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
-    text: My creatures are tangled in them. Undo the knots, free every one, and pull
-      those nets out of my sea.
+    text: 'Kablay is gone, but his greed is not. Look: nets cast and left behind,
+      still fishing with no one to haul them in.'
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   - speakerName: Neguno
-    text: Do this, and I will open the deep path.
+    text: My creatures are tangled in them. Free every one, and pull those nets out
+      of my sea. Then I will open the deep path.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   _closingLines:
   - speakerName: Neguno
-    text: The deep path is open. Swim down, {player}. Other waters are waiting for
-      someone like you.
+    text: The deep path is open. Swim down, child of the land.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: Neguno
+    text: The seas of the Visayas are waiting, and they are angrier than mine.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 0
+  - speakerName: 
+    text: Far below, the water turned from blue to black. She took one last look
+      at the light above, and dove.
+    isPlayer: 0
+    portrait: {fileID: 0}
+    isNarration: 1
   _idleLines:
   - speakerName: Neguno
-    text: The deep path is open. Do not keep it waiting.
+    text: Do not keep the deep path waiting, child of the land.
     isPlayer: 0
     portrait: {fileID: 0}
+    isNarration: 0
   _barks:
   - key: relic_gift
     lines:
-    - speakerName: Neguno
-      text: Free. Every one of them. You came to give, not to take. That is rarer
-        than pearls.
+    - speakerName: 
+      text: The last net came loose and drifted up toward the light. A turtle that
+        had been caught in it circled her once, and was gone.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 1
     - speakerName: Neguno
-      text: Here. A piece of a net woven by honest hands, made to take only what
-        is needed and let the rest swim free.
+      text: Every one of them free. You came to give, not to take. In my waters that
+        is rarer than pearls.
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: Neguno
-      text: Kablay never understood the difference. Carry it, and remember it.
+      text: 'Here: a piece of a net woven by honest hands, made to take only what
+        is needed and let the rest swim free.'
       isPlayer: 0
       portrait: {fileID: 0}
+      isNarration: 0
+    - speakerName: Neguno
+      text: Kablay never understood the difference. Carry it, and remember.
+      isPlayer: 0
+      portrait: {fileID: 0}
+      isNarration: 0
     - speakerName: '{player}'
-      text: I will.
+      text: I will. I'll remember all of it.
       isPlayer: 1
       portrait: {fileID: 0}
+      isNarration: 0
+  _talkPrelude: {fileID: 0}
   _talkPoint: {fileID: 2045622455}
   _dugongPoint: {fileID: 1202926037}
   _talkCamera: {fileID: 2007679581}
   _frameWithin: 30
   _fadeSeconds: 0.35
+  _cutBetweenSpeakers: 1
+  _shotHold: 3
+  _diverLens: 45
+  _relicLens: 50
+  _coverage: 1
+  _twoShotLens: 30
   onIntroComplete:
     m_PersistentCalls:
       m_Calls: []
@@ -74365,8 +74638,8 @@ MonoBehaviour:
   _relicPrefab: {fileID: 5101272379127656504, guid: 524ecc4f68c9b41e2ae14dec2f56de44,
     type: 3}
   _giftKey: relic_gift
-  _revealAtLine: 2
-  _toastBody: Compass
+  _revealAtLine: 3
+  _toastBody: Paraluman
   _statue: {fileID: 0}
   _look:
     halo: {fileID: 2100000, guid: 5a7c70b4689e449e3b1793f06c6f302f, type: 2}
@@ -79704,7 +79977,7 @@ MonoBehaviour:
   _relicPrefab: {fileID: 6323266086554692179, guid: 280345b2e83f54020874170688c31c9e,
     type: 3}
   _giftKey: relic_gift
-  _revealAtLine: 2
+  _revealAtLine: 3
   _toastBody: Radiant Conch
   _statue: {fileID: 0}
   _look:
@@ -80227,11 +80500,26 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -35.77659
       objectReference: {fileID: 0}
+    - target: {fileID: -9071582239586547627, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -9030164809966157546, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -9002077839657705088, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
+    - target: {fileID: -8951549867825883888, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -8925485965847115394, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -80307,6 +80595,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 5.9494257
       objectReference: {fileID: 0}
+    - target: {fileID: -8790444819516619998, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -8751206596750406995, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -80627,6 +80920,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 6.112056
       objectReference: {fileID: 0}
+    - target: {fileID: -8143535318484120274, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -8140605108156379126, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -80737,6 +81035,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7893781557893160466, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -7892052941843758136, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -80797,6 +81100,11 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7730459864413995240, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -7692987137516444281, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -81027,6 +81335,11 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.69065726
       objectReference: {fileID: 0}
+    - target: {fileID: -7217958238413600882, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -7189978518856418074, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -81157,6 +81470,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 57.960392
       objectReference: {fileID: 0}
+    - target: {fileID: -6909961243818248182, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -6892524755322604848, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -81207,6 +81525,16 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -31.617092
       objectReference: {fileID: 0}
+    - target: {fileID: -6756167925075620604, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
+    - target: {fileID: -6753706066118942619, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -6729687266848311525, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -81342,6 +81670,16 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6442240701283345630, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
+    - target: {fileID: -6440403934652635131, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -6367883649392843501, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -81522,6 +81860,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -6.9554014
       objectReference: {fileID: 0}
+    - target: {fileID: -5918007163282358821, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -5911252207971906535, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -82007,6 +82350,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 21.087263
       objectReference: {fileID: 0}
+    - target: {fileID: -4852846887065193081, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -4838583404253310090, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -82662,6 +83010,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -15.694299
       objectReference: {fileID: 0}
+    - target: {fileID: -3540895191645041949, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -3502479557320132606, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -82847,6 +83200,16 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -12.541189
       objectReference: {fileID: 0}
+    - target: {fileID: -3258353517112752321, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
+    - target: {fileID: -3232420879541877725, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -3199668519647041027, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -82927,6 +83290,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3033906915009122900, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -3004131134579149894, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -82942,6 +83310,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -5.4580593
       objectReference: {fileID: 0}
+    - target: {fileID: -2870986496526223306, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -2868948030561422308, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Shadows.m_Type
@@ -82952,6 +83325,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2856231725044191502, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -2843067012341695048, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -82967,6 +83345,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2800665902528668507, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -2799226628610585761, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Shadows.m_Type
@@ -83087,6 +83470,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2321133726125518085, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -2315709902963166282, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -83327,6 +83715,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1536957857178970504, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: -1453942758890558063, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -83467,6 +83860,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -8.660974
       objectReference: {fileID: 0}
+    - target: {fileID: -1076894225297138439, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -1046205012976217119, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -83647,6 +84045,11 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -728822413038178738, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: -718292065369350174, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -84352,6 +84755,16 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 176.10751
       objectReference: {fileID: 0}
+    - target: {fileID: 541053114700485034, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
+    - target: {fileID: 577130895383838002, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 597197190383306737, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -84597,6 +85010,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1222403103195620100, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 1230368742716054150, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -84827,6 +85245,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 204.57584
       objectReference: {fileID: 0}
+    - target: {fileID: 1856642457507312814, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 1862332562733990740, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -84952,6 +85375,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2347750427240357509, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 2352743710141835507, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Layer
@@ -85102,6 +85530,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2634118926352891672, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 2657498952376931673, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -85207,6 +85640,11 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.42269665
       objectReference: {fileID: 0}
+    - target: {fileID: 2791104128605316635, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 2797109440258222041, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86052,6 +86490,11 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.44593436
       objectReference: {fileID: 0}
+    - target: {fileID: 4380519944258438819, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 4442019826884424388, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -86097,6 +86540,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4541041355652823552, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 4584787900061454236, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86237,6 +86685,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4818694869456895863, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 4825094629227876768, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86252,6 +86705,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 127.91904
       objectReference: {fileID: 0}
+    - target: {fileID: 4849933401972503628, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 4864911203483743795, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86367,6 +86825,11 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4971008489964559541, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 4996644137824260058, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86387,6 +86850,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5012855978360056451, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 5016430566391923631, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -86412,6 +86880,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -22.694431
       objectReference: {fileID: 0}
+    - target: {fileID: 5185710002233768799, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: ba1d0fdee29d44332b3db04cfb027d36, type: 2}
     - target: {fileID: 5194693085138883189, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -86867,6 +87340,11 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 6145181888097620498, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 6166467873397080401, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -86912,6 +87390,11 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 6335301991937463432, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 6342064881626982000, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Name
@@ -87252,6 +87735,11 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7453854072454525973, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 7465167284716497064, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -87317,6 +87805,11 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7714012225524126017, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 7716083313167197655, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Layer
@@ -87342,6 +87835,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 102.00072
       objectReference: {fileID: 0}
+    - target: {fileID: 7742870027413858910, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 51ee7b844e9ca4ed08a260fed95becb8, type: 2}
     - target: {fileID: 7768777857576377623, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -87377,6 +87875,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -33.67508
       objectReference: {fileID: 0}
+    - target: {fileID: 7787933800550894640, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 7788915749903810097, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -87582,6 +88085,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -53.66377
       objectReference: {fileID: 0}
+    - target: {fileID: 8134653893357370973, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 8143552953894067787, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_IsActive
@@ -87662,6 +88170,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -33.255135
       objectReference: {fileID: 0}
+    - target: {fileID: 8290482568555816033, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 8355318061048359474, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -87722,6 +88235,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 13.558912
       objectReference: {fileID: 0}
+    - target: {fileID: 8574439349755325324, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 8576850108284677975, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_Layer
@@ -87732,11 +88250,21 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8607695398524240113, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 8628252230175973080, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.y
       value: -33.47464
       objectReference: {fileID: 0}
+    - target: {fileID: 8639438332651506128, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52acbe0e483354a5398702fed92886b5, type: 2}
     - target: {fileID: 8654418286788254918, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -87897,6 +88425,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8974391418294704137, guid: 16af7100d83d74703a963501f03b838a,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 492865d460fb74602abc2415b49866d4, type: 2}
     - target: {fileID: 9075318293965654119, guid: 16af7100d83d74703a963501f03b838a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -96736,8 +97269,8 @@ Transform:
   m_GameObject: {fileID: 2081255146}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.51578, y: -6.8109245, z: 156.29523}
-  m_LocalScale: {x: 161.68001, y: 104, z: 2}
+  m_LocalPosition: {x: -23.51578, y: -19.755463, z: 156.29523}
+  m_LocalScale: {x: 161.68001, y: 78.11092, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 645797797}
@@ -98874,3 +99407,4 @@ SceneRoots:
   - {fileID: 275347343}
   - {fileID: 245667439}
   - {fileID: 1796509867}
+  - {fileID: 693423181}

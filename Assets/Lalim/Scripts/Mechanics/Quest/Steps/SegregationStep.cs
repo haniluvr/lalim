@@ -7,7 +7,7 @@ namespace Lalim.Mechanics.Quest
 {
     /// <summary>
     /// Zone 1, minigame 2 — trash sorting (1st person). After the talk with Amansinaya that follows
-    /// the trash collection (she hands over the Water Sampling Kit and explains the bowls), the
+    /// the trash collection (she explains the bowls), the
     /// player swims to the altar: its SortingStation shows the interact button, and tapping it
     /// starts the sorting — the diver is placed at the altar, the camera switches to first person,
     /// three shrines (one bowl each) rise from the sand, and the player drags exactly what they

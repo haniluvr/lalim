@@ -292,50 +292,8 @@ namespace Lalim.EditorTools
             var report = new System.Text.StringBuilder();
             Scene scene = SceneManager.GetActiveScene();
 
-            // Core managers: one root each.
-            for (int i = 0; i < Managers.GetLength(0); i++)
-            {
-                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{CoreFolder}/{Managers[i, 1]}.prefab");
-                if (prefab == null) { report.AppendLine($"Missing {Managers[i, 1]} — run step 1 first."); continue; }
-                if (SceneHas(prefab)) continue;
-                Place(prefab, null, Managers[i, 0], Vector3.zero, report);
-            }
-
-            // Light, camera, player, dugong.
-            Light sun = FirstOfType<Light>(l => l.type == LightType.Directional);
-            if (sun == null) sun = Place(Load($"{TemplateFolder}/PF_SunLight.prefab"), null, "Directional Light", Vector3.zero, report)?.GetComponent<Light>();
-
             Vector3 spawn = new Vector3(0f, 6f, -20f);
-            PlayerController player = FirstOfType<PlayerController>();
-            if (player == null) player = Place(Load(PlayerPrefab), null, "Player", spawn, report)?.GetComponent<PlayerController>();
-
-            CameraController camera = FirstOfType<CameraController>();
-            if (camera == null)
-            {
-                // A plain camera from the empty scene would fight the game camera for "MainCamera".
-                foreach (Camera c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                {
-                    if (!c.CompareTag("MainCamera")) continue;
-                    Undo.RecordObject(c.gameObject, "Disable old camera");
-                    c.gameObject.SetActive(false);
-                    report.AppendLine($"Switched off the old camera '{c.name}' (the game camera replaces it).");
-                }
-                camera = Place(Load(CameraPrefab), null, "Main Camera", spawn + new Vector3(0f, 1f, -3f), report)?.GetComponent<CameraController>();
-            }
-            if (camera != null && player != null) SetRef(camera, "_playerTarget", player.transform, onlyIfEmpty: true);
-
-            if (FirstOfType<DugongCompanion>() == null) Place(Load(DugongPrefab), null, "PF_Dugong", spawn + new Vector3(1.5f, 0f, -1f), report);
-
-            // UI.
-            if (FirstOfType<HUDController>() == null) Place(Load(HudPrefab), null, "GameHUD", Vector3.zero, report);
-            if (FirstOfType<DialogueManager>() == null) Place(Load($"{FlowFolder}/PF_DialogueSystem.prefab"), null, "PF_DialogueSystem", Vector3.zero, report);
-            if (FirstOfType<QuestObjectiveUI>() == null) Place(Load($"{FlowFolder}/PF_QuestObjectiveUI.prefab"), null, "PF_QuestObjectiveUI", Vector3.zero, report);
-            if (FirstOfType<ActToastUI>() == null) Place(Load($"{FlowFolder}/PF_ToastSystem.prefab"), null, "PF_ToastSystem", Vector3.zero, report);
-
-            // Water look.
-            if (FirstOfType<FollowMainCamera>() == null) Place(Load(PlanktonPrefab), null, "PF_PlanktonParticles", Vector3.zero, report);
-            if (FirstOfType<UnderwaterDepthFog>() == null) Place(Load(EffectsPrefab), null, "PF_UnderwaterEffectsVolume", Vector3.zero, report);
-            if (FirstOfType<UnderwaterBounds>() == null) Place(Load($"{TemplateFolder}/PF_MapBounds.prefab"), null, "MapBounds", Vector3.zero, report);
+            InstallCore(spawn, report, out PlayerController player, out Light sun);
 
             // Checkpoints: the spawn.
             Transform checkpoints = RootNamed("Checkpoints") ?? NewRoot("Checkpoints", report);
@@ -366,6 +324,59 @@ namespace Lalim.EditorTools
             if (nameIds) report.Append(FixIds(region));
             EditorSceneManager.MarkSceneDirty(scene);
             return report.ToString();
+        }
+
+        /// <summary>
+        /// The pieces every playable scene needs, without level flow: managers, sun, player, game
+        /// camera, dugong, HUD and dialogue UI, and the water look. Adds only what the open scene
+        /// lacks. Also used by the Waterline builder.
+        /// </summary>
+        public static void InstallCore(Vector3 spawn, System.Text.StringBuilder report, out PlayerController player, out Light sun)
+        {
+            // Core managers: one root each.
+            for (int i = 0; i < Managers.GetLength(0); i++)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{CoreFolder}/{Managers[i, 1]}.prefab");
+                if (prefab == null) { report.AppendLine($"Missing {Managers[i, 1]} — run step 1 first."); continue; }
+                if (SceneHas(prefab)) continue;
+                Place(prefab, null, Managers[i, 0], Vector3.zero, report);
+            }
+
+            // Light, camera, player, dugong.
+            sun = FirstOfType<Light>(l => l.type == LightType.Directional);
+            if (sun == null) sun = Place(Load($"{TemplateFolder}/PF_SunLight.prefab"), null, "Directional Light", Vector3.zero, report)?.GetComponent<Light>();
+
+            player = FirstOfType<PlayerController>();
+            if (player == null) player = Place(Load(PlayerPrefab), null, "Player", spawn, report)?.GetComponent<PlayerController>();
+
+            CameraController camera = FirstOfType<CameraController>();
+            if (camera == null)
+            {
+                // A plain camera from the empty scene would fight the game camera for "MainCamera".
+                foreach (Camera c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (!c.CompareTag("MainCamera")) continue;
+                    Undo.RecordObject(c.gameObject, "Disable old camera");
+                    c.gameObject.SetActive(false);
+                    report.AppendLine($"Switched off the old camera '{c.name}' (the game camera replaces it).");
+                }
+                camera = Place(Load(CameraPrefab), null, "Main Camera", spawn + new Vector3(0f, 1f, -3f), report)?.GetComponent<CameraController>();
+            }
+            if (camera != null && player != null) SetRef(camera, "_playerTarget", player.transform, onlyIfEmpty: true);
+
+            if (FirstOfType<DugongCompanion>() == null) Place(Load(DugongPrefab), null, "PF_Dugong", spawn + new Vector3(1.5f, 0f, -1f), report);
+
+            // UI.
+            if (FirstOfType<HUDController>() == null) Place(Load(HudPrefab), null, "GameHUD", Vector3.zero, report);
+            if (FirstOfType<DialogueManager>() == null) Place(Load($"{FlowFolder}/PF_DialogueSystem.prefab"), null, "PF_DialogueSystem", Vector3.zero, report);
+            if (FirstOfType<QuestObjectiveUI>() == null) Place(Load($"{FlowFolder}/PF_QuestObjectiveUI.prefab"), null, "PF_QuestObjectiveUI", Vector3.zero, report);
+            if (FirstOfType<ActToastUI>() == null) Place(Load($"{FlowFolder}/PF_ToastSystem.prefab"), null, "PF_ToastSystem", Vector3.zero, report);
+
+            // Water look.
+            if (FirstOfType<FollowMainCamera>() == null) Place(Load(PlanktonPrefab), null, "PF_PlanktonParticles", Vector3.zero, report);
+            if (FirstOfType<UnderwaterDepthFog>() == null) Place(Load(EffectsPrefab), null, "PF_UnderwaterEffectsVolume", Vector3.zero, report);
+            if (FirstOfType<UnderwaterBounds>() == null) Place(Load($"{TemplateFolder}/PF_MapBounds.prefab"), null, "MapBounds", Vector3.zero, report);
+
         }
 
         private static void InstallFlow(Region region, string levelName, PlayerController player, Light sun, System.Text.StringBuilder report)

@@ -25,6 +25,9 @@ namespace Lalim.Abilities
         [SerializeField] private float _bobAmplitude = 0.25f;
         [Tooltip("If the target is further than this from where the camera looks (dot product; 0.57 ≈ 55°), the light stays in view on the side to turn toward.")]
         [SerializeField, Range(-1f, 1f)] private float _visibleDot = 0.57f;
+        [Tooltip("For a creature model: turn to face where it swims, and back toward the player while it hovers. Off for the plain orb.")]
+        [SerializeField] private bool _faceMovement;
+        [SerializeField] private float _turnSharpness = 6f;
 
         private Transform _player;
         private Transform _target;
@@ -130,6 +133,7 @@ namespace Lalim.Abilities
             if (!overTarget) goal += _playerVelocity * _smoothTime;
             float maxSpeed = Mathf.Max(_maxSpeed, playerSpeed * 1.6f + 4f);
             transform.position = Vector3.SmoothDamp(transform.position, goal, ref _velocity, _smoothTime, maxSpeed);
+            if (_faceMovement) FaceMovement(dtv);
 
             // Hidden while someone talks: it would hang in front of the speaker (or a relic being handed over).
             bool talking = Lalim.UI.DialogueManager.Instance != null && Lalim.UI.DialogueManager.Instance.IsOpen;
@@ -164,6 +168,21 @@ namespace Lalim.Abilities
             float side = Mathf.Sign(Vector3.Dot(right, dirFlat));
             goal = from + camForward * 3.5f + right * (side * 2.5f) + Vector3.up * _height;
             return true;
+        }
+
+        // Swimming (faster than 2 m/s): face the way it goes. Hovering or circling: turn to look back at the player.
+        private void FaceMovement(float dt)
+        {
+            Vector3 look = _velocity;
+            look.y = 0f;
+            if (look.sqrMagnitude < 4f)
+            {
+                look = _player.position - transform.position;
+                look.y = 0f;
+            }
+            if (look.sqrMagnitude < 0.01f) return;
+            Quaternion want = Quaternion.LookRotation(look);
+            transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-dt * _turnSharpness));
         }
 
         private Vector3 Circle(float t, float radius)

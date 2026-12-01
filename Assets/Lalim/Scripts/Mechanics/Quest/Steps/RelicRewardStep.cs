@@ -118,6 +118,7 @@ namespace Lalim.Mechanics.Quest
             }
             if (_relicPrefab == null || IsSkill) return;   // a template step with no relic chosen yet, or a skill
             _presentation = RelicPresentation.Spawn(_relicPrefab, Statue != null ? Statue.transform : null, diver, _look);
+            if (Statue != null && _presentation != null) Statue.ShowRelic(_presentation.transform);   // the camera goes to it
         }
 
         // The relic sweeps into the diver and goes into the inventory.

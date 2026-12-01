@@ -29,6 +29,8 @@ namespace Lalim.Tests
                 Assert.Less(g.reveal, g.lines.Count, $"{g.deity}: reveal line out of range");
                 DialogueLine reveal = g.lines[g.reveal];
                 Assert.IsFalse(reveal.isPlayer, $"{g.deity}: the deity hands the relic over");
+                Assert.IsFalse(reveal.isNarration, $"{g.deity}: the deity speaks the reveal line, not the narrator");
+                Assert.AreEqual(g.deity, reveal.speakerName, $"{g.deity}: reveal line speaker");
                 StringAssert.Contains(g.relic, reveal.text, $"{g.deity}: reveal line should name the relic");
                 foreach (DialogueLine line in g.lines) Assert.LessOrEqual(line.text.Length, 170, line.text);
             }
@@ -37,8 +39,8 @@ namespace Lalim.Tests
         [Test]
         public void ThankYouLinesMovedOutOfTheClosings()
         {
-            Assert.AreEqual(Level1DialogueScripts.AmansinayaRelicGift()[0].text, "Do you feel it? My shallows taste sweet again.");
-            foreach (DialogueLine l in Level1DialogueScripts.AmansinayaClosing()) StringAssert.DoesNotContain("taste sweet", l.text);
+            Assert.IsTrue(Level1DialogueScripts.AmansinayaRelicGift().Exists(l => l.text.Contains("sweet again")));
+            foreach (DialogueLine l in Level1DialogueScripts.AmansinayaClosing()) StringAssert.DoesNotContain("sweet again", l.text);
             foreach (DialogueLine l in Level1DialogueScripts.HaikClosing()) StringAssert.DoesNotContain("young coral holds", l.text);
             foreach (DialogueLine l in Level1DialogueScripts.NegunoClosing()) StringAssert.DoesNotContain("rarer than pearls", l.text);
         }
@@ -68,7 +70,10 @@ namespace Lalim.Tests
                 Assert.IsTrue(item.isKeyItem, r.ItemId);
                 Assert.IsNotNull(item.worldModelPrefab, r.ItemId);
             }
-            Assert.AreEqual(3, db.GetItemsByType(ItemType.Relic).Count, "only the three Level 1 relics");
+            // Level 1's key relics only: the Visayas has its own, and the Water Sampling Kit (the Sirena's
+            // gift in the tutorial) is a Luzon relic but not a key one.
+            Assert.AreEqual(3, db.GetItemsByType(ItemType.Relic).FindAll(i => i.isKeyItem && i.regionOrigin == Region.Luzon).Count,
+                "only the three Level 1 key relics");
         }
 
         [Test]

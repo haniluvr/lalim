@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: 01_Compass
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Inventory.ItemData
   itemId: 01_compass
-  displayName: Compass
-  description: A navigator's compass that holds its course through any storm. A gift
-    from Haik.
+  displayName: Paraluman
+  description: 'Paraluman: a seafarer''s compass, the guide of the old navigators of
+    the open sea. It holds its course through any storm. A gift from Haik.'
   itemType: 0
   regionOrigin: 0
   isKeyItem: 1

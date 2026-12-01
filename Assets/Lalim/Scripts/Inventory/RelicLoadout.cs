@@ -29,12 +29,14 @@ namespace Lalim.Inventory
         public static bool IsEquippable(string itemId) =>
             itemId == GameConstants.Relics.RADIANT_CONCH ||
             itemId == GameConstants.Relics.WOVEN_NET_FRAGMENT ||
-            itemId == GameConstants.Relics.COMPASS;
+            itemId == GameConstants.Relics.COMPASS ||
+            itemId == GameConstants.Relics.PEARL_OF_LUMINESCENCE;
 
         /// <summary>Equipped relics that get a HUD button (the Compass is passive).</summary>
         public static bool HasButton(string itemId) =>
             itemId == GameConstants.Relics.RADIANT_CONCH ||
-            itemId == GameConstants.Relics.WOVEN_NET_FRAGMENT;
+            itemId == GameConstants.Relics.WOVEN_NET_FRAGMENT ||
+            itemId == GameConstants.Relics.PEARL_OF_LUMINESCENCE;
 
         /// <summary>What an equipped relic does, for the inventory's detail panel.</summary>
         public static string UseHint(string itemId)
@@ -44,6 +46,7 @@ namespace Lalim.Inventory
                 case GameConstants.Relics.RADIANT_CONCH: return "Tap its button to call scattered fish to you.";
                 case GameConstants.Relics.WOVEN_NET_FRAGMENT: return "Hold its button to aim, release to throw the net.";
                 case GameConstants.Relics.COMPASS: return "Passive: points the way to the right sanctuary.";
+                case GameConstants.Relics.PEARL_OF_LUMINESCENCE: return "Tap its button to light or dim it. It lights the dark, but syokoys see it too.";
                 default: return "";
             }
         }

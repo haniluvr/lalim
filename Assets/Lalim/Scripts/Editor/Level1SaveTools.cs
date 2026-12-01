@@ -13,7 +13,8 @@ namespace Lalim.EditorTools
     /// </summary>
     public static class Level1SaveTools
     {
-        private static readonly string[] Level1Tools = { "07_watersamplekit", "09_coralseed", "05_coralreplantingkit" };
+        // Not the Water Sampling Kit: it's the Sirena's gift in the tutorial (a relic), not Level 1 progress.
+        private static readonly string[] Level1Tools = { "09_coralseed", "05_coralreplantingkit" };
 
         [MenuItem("Tools/Lalim/Level 1/Reset Level 1 Progress (save slot 0)")]
         public static void ResetFromMenu()

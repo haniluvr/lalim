@@ -56,8 +56,8 @@ namespace Lalim.EditorTools
             new Relic
             {
                 Key = "Compass", Fbx = "Compass", Textures = "magic_portal_ring_3d_model",
-                ItemAsset = "01_Compass", ItemId = GameConstants.Relics.COMPASS, DisplayName = "Compass",
-                Description = "A navigator's compass that holds its course through any storm. A gift from Haik.",
+                ItemAsset = "01_Compass", ItemId = GameConstants.Relics.COMPASS, DisplayName = "Paraluman",
+                Description = "Paraluman: a seafarer's compass, the guide of the old navigators of the open sea. It holds its course through any storm. A gift from Haik.",
             },
             new Relic
             {

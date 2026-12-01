@@ -247,8 +247,8 @@ namespace Lalim.EditorTools
 
         /// <summary>
         /// The depth fog runs as a Full Screen Pass (before post-processing, needing the depth
-        /// texture) on every URP renderer the project uses. It does nothing unless the scene has an
-        /// UnderwaterDepthFog (the effects prefab).
+        /// texture) on every URP renderer the project uses. It is added switched off: UnderwaterDepthFog (the effects
+        /// prefab) switches it on while it is enabled, so scenes without underwater fog pay nothing for it.
         /// </summary>
         private static void EnsureDepthFogPass(System.Text.StringBuilder report)
         {
@@ -279,6 +279,7 @@ namespace Lalim.EditorTools
                 feature.requirements = ScriptableRenderPassInput.Depth;
                 feature.passMaterial = mat;
                 feature.fetchColorBuffer = true;
+                feature.SetActive(false);   // UnderwaterDepthFog switches it on where it's used
                 AssetDatabase.AddObjectToAsset(feature, data);
                 AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out string _, out long id);
                 data.rendererFeatures.Add(feature);

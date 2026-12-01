@@ -103,6 +103,9 @@ namespace Lalim.Mechanics.Quest
             }
 
             SetupToxicity();
+            // The Sirena gives the Water Sampling Kit in the tutorial. A save from before that change
+            // (or a debug path past the tutorial) may not have it: give it quietly, no toast.
+            Lalim.Tutorial.TutorialDirector.GrantKit();
             ZoneSiteShuffle.ApplyAll();   // this playthrough's minigame spots, before anything is placed
 
             bool resumed = PlaceAtSavedCheckpoint();

@@ -99,7 +99,8 @@ namespace Lalim.Mechanics
 
         public bool IsGrounded => _characterController != null && _characterController.isGrounded;
         public bool IsMoving => _currentVelocity.sqrMagnitude > 0.05f || 
-                                (InputManager.Instance != null && (InputManager.Instance.MoveInput.sqrMagnitude > 0.01f || Mathf.Abs(InputManager.Instance.VerticalMoveInput) > 0.01f));
+                                (InputManager.Instance != null && Tutorial.TutorialGate.IsMovementAllowed &&
+                                 (InputManager.Instance.MoveInput.sqrMagnitude > 0.01f || Mathf.Abs(InputManager.Instance.VerticalMoveInput) > 0.01f));
 
         // ─────────────────────────────────────────────
         // Lifecycle
@@ -258,6 +259,9 @@ namespace Lalim.Mechanics
             }
 
             float verticalInput = InputManager.Instance.VerticalMoveInput; // +1 = Space (Up), -1 = Ctrl/C (Down)
+
+            // Not taught yet in the tutorial: the player floats in place.
+            if (!Tutorial.TutorialGate.IsMovementAllowed) { moveInput = Vector2.zero; verticalInput = 0f; }
             // Fix: removed the free LeftShift sprint multiplier — Shift now drives
             // Surge (tap) / Riptide (hold) via AbilityController, which calls
             // SetSpeedMultiplier(this, ...) instead of a hardcoded sprint flag.
@@ -648,6 +652,9 @@ namespace Lalim.Mechanics
 
         public bool IsDashing => _dashDuration > 0f;
 
+        /// <summary>The body bumped rock (sides or overhead) on its last move: Blink Run's stun in the dark.</summary>
+        public bool TouchingRock => _characterController != null && (_characterController.collisionFlags & (CollisionFlags.Sides | CollisionFlags.Above)) != 0;
+
         /// <summary>
         /// Dashes 'distance' meters along world-space 'dir' over 'duration' seconds with a linear
         /// ease-out. When the dash ends, the player keeps exitVelocityRetain × the dash's AVERAGE
@@ -762,6 +769,16 @@ namespace Lalim.Mechanics
                 case ChallengeType.SelectiveCatching:
                 case ChallengeType.SchoolRelocation:
                 case ChallengeType.MoonRitual:
+                case ChallengeType.OutfallTracker:
+                case ChallengeType.SiltWake:
+                case ChallengeType.TidegateSteering:
+                case ChallengeType.BlinkRun:
+                case ChallengeType.QuietDive:
+                case ChallengeType.SpringUnblocker:
+                case ChallengeType.LightTheTubod:
+                case ChallengeType.RiverMouthRun:
+                case ChallengeType.SunkenGongs:
+                case ChallengeType.TheEclipse:
                     return true;
 
                 case ChallengeType.SustainableFishing:

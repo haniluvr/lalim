@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lalim.Inventory.ItemData
   itemId: 07_watersamplekit
   displayName: Water Sampling Kit
-  description: Reads the water's pH, salinity and temperature. A gift from Amansinaya.
-  itemType: 1
+  description: Reads the water's pH, salinity and temperature at the water stations.
+    A gift from the Sirena.
+  itemType: 0
   regionOrigin: 0
   isKeyItem: 0
   icon: {fileID: 0}

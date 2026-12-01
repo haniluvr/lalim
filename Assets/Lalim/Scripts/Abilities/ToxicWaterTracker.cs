@@ -8,6 +8,7 @@ namespace Lalim.Abilities
     /// Sits on the player. Tracks every ToxicWaterVolume currently overlapped and applies
     /// damage from only the strongest one each frame. Publishes ToxicExposureChangedEvent
     /// whenever the effective severity changes (drives stamina regen penalty + HUD vignette).
+    /// Inside a CleanWaterSpring there's no exposure at all.
     /// </summary>
     public class ToxicWaterTracker : MonoBehaviour
     {
@@ -70,6 +71,7 @@ namespace Lalim.Abilities
 
         private ToxicWaterVolume GetStrongest()
         {
+            if (CleanWaterSpring.PlayerInside) return null;   // resting in clean spring water: no exposure at all
             ToxicWaterVolume strongest = null;
             foreach (var v in _active)
             {
@@ -85,7 +87,8 @@ namespace Lalim.Abilities
             ToxicWaterVolume strongest = GetStrongest();
             ToxicSeverity severity = strongest != null ? strongest.Severity : ToxicSeverity.None;
             bool slowsRegen = false;
-            foreach (var v in _active) if (v != null && v.isActiveAndEnabled && v.SlowsStaminaRegen) slowsRegen = true;
+            if (!CleanWaterSpring.PlayerInside)
+                foreach (var v in _active) if (v != null && v.isActiveAndEnabled && v.SlowsStaminaRegen) slowsRegen = true;
             if (severity == _lastPublishedSeverity && slowsRegen == _lastPublishedSlowsRegen) return;
 
             _lastPublishedSeverity = severity;
