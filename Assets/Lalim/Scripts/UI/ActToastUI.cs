@@ -21,9 +21,10 @@ namespace Lalim.UI
     {
         public static ActToastUI Instance { get; private set; }
 
-        private struct PendingToast { public string Title; public string Body; public ToastKind Kind; }
+        private struct PendingToast { public string Title; public string Body; public ToastKind Kind; public float? Hold; public bool BodyOnly; }
         private readonly List<PendingToast> _queue = new List<PendingToast>();
         private bool _playing;
+        private bool _dismissed;   // ends a toast shown until dismissed (Hold < 0)
 
         /// <summary>A toast is showing or waiting to (banners hold back until it's done).</summary>
         public static bool IsBusy => Instance != null && (Instance._playing || Instance._queue.Count > 0);
@@ -37,6 +38,16 @@ namespace Lalim.UI
         [SerializeField, Min(0f)] private float _hold = 3f;
         [SerializeField, Min(0f)] private float _fadeOut = 1.2f;
         [SerializeField] private bool _playOnStart = true;
+
+        [Header("Body only (a question card with no title)")]
+        [Tooltip("The body's height when it takes the title's place too.")]
+        [SerializeField, Min(10f)] private float _bodyOnlyHeight = 160f;
+        [Tooltip("Where the body's centre sits then (up from the panel's middle: between the screen's top and the ornament).")]
+        [SerializeField] private float _bodyOnlyCentre = 0f;
+        [Tooltip("How much wider the body is then.")]
+        [SerializeField] private float _bodyOnlyWiden = 70f;
+        private Vector2 _bodyPos, _bodySize;
+        private bool _bodyLayoutSaved;
 
         private void Awake()
         {
@@ -76,11 +87,15 @@ namespace Lalim.UI
             Add(new PendingToast { Title = null, Body = null, Kind = ToastKind.Act });
         }
 
-        /// <summary>Queue a toast with new title/body text.</summary>
-        public void Enqueue(string title, string body, ToastKind kind = ToastKind.Reward)
+        /// <summary>
+        /// Queue a toast with new title/body text. An empty title ("") shows the body alone; null
+        /// keeps the scene's title. <paramref name="hold"/> overrides the seconds it stays up (the
+        /// tutorial's skill toasts are shorter).
+        /// </summary>
+        public void Enqueue(string title, string body, ToastKind kind = ToastKind.Reward, float? hold = null)
         {
             if (_panelGroup == null || _titleText == null) return;
-            Add(new PendingToast { Title = title, Body = body, Kind = kind });
+            Add(new PendingToast { Title = title, Body = body, Kind = kind, Hold = hold });
         }
 
         private void Add(PendingToast toast)
@@ -89,10 +104,31 @@ namespace Lalim.UI
             if (!_playing) StartCoroutine(RunQueue());
         }
 
-        /// <summary>Static convenience that tolerates a missing toast in the scene.</summary>
-        public static void Post(string title, string body, ToastKind kind = ToastKind.Reward)
+        /// <summary>
+        /// A toast that stays up until <see cref="Dismiss"/> (the branch scenes' question, up until she chooses).
+        /// It still waits for any open dialogue before it shows.
+        /// </summary>
+        public static void ShowUntilDismissed(string title, string body, ToastKind kind = ToastKind.Act)
         {
-            if (Instance != null) Instance.Enqueue(title, body, kind);
+            if (Instance == null) { Debug.Log($"[Toast] {title} — {body}"); return; }
+            if (Instance._panelGroup == null || Instance._titleText == null) return;
+            Instance._dismissed = false;
+            // with no title, the body takes the title's room too (a few lines and a question)
+            Instance.Add(new PendingToast { Title = title ?? "", Body = body, Kind = kind, Hold = -1f, BodyOnly = string.IsNullOrEmpty(title) });
+        }
+
+        /// <summary>Ends a toast shown with <see cref="ShowUntilDismissed"/> (or drops it if it hasn't shown yet).</summary>
+        public static void Dismiss()
+        {
+            if (Instance == null) return;
+            Instance._dismissed = true;
+            Instance._queue.RemoveAll(t => t.Hold.HasValue && t.Hold.Value < 0f);
+        }
+
+        /// <summary>Static convenience that tolerates a missing toast in the scene.</summary>
+        public static void Post(string title, string body, ToastKind kind = ToastKind.Reward, float? hold = null)
+        {
+            if (Instance != null) Instance.Enqueue(title, body, kind, hold);
             else Debug.Log($"[Toast] {title} — {body}");
         }
 
@@ -113,16 +149,17 @@ namespace Lalim.UI
                 _queue.RemoveAt(pick);
                 if (next.Title != null) _titleText.text = next.Title;
                 if (_bodyText != null && next.Body != null) _bodyText.text = next.Body;
+                Layout(next.BodyOnly);
                 // A tool handed over mid-quest has no handover to watch, so its toast carries the
                 // reward sound. A relic's sound plays as it appears (RelicRewardStep), not here.
                 if (next.Kind == ToastKind.Reward) Lalim.Core.Sfx.Play(Lalim.Core.SfxCue.Reward);
                 else if (next.Kind == ToastKind.Act) Lalim.Core.Sfx.Play(Lalim.Core.SfxCue.ActTitle);
-                yield return Sequence();
+                yield return Sequence(next.Hold ?? _hold);
             }
             _playing = false;
         }
 
-        private IEnumerator Sequence()
+        private IEnumerator Sequence(float hold)
         {
             _panelGroup.alpha = 0f;
             _titleText.alpha = 0f;
@@ -133,7 +170,8 @@ namespace Lalim.UI
                 _titleText.alpha = a;
                 if (_bodyText != null) _bodyText.alpha = a;
             });
-            if (_hold > 0f) yield return Lalim.Core.PauseClock.Wait(_hold);
+            if (hold < 0f) { while (!_dismissed) yield return null; }   // shown until dismissed
+            else if (hold > 0f) yield return Lalim.Core.PauseClock.Wait(hold);
             yield return Fade(1f, 0f, _fadeOut, a => { 
                 _panelGroup.alpha = a; 
                 _titleText.alpha = a; 
@@ -154,6 +192,16 @@ namespace Lalim.UI
                 yield return null;
             }
             apply(to);
+        }
+
+        /// <summary>The body in its own place, or (a titleless question card) over the title's place as well.</summary>
+        private void Layout(bool bodyOnly)
+        {
+            if (_bodyText == null) return;
+            RectTransform rt = _bodyText.rectTransform;
+            if (!_bodyLayoutSaved) { _bodyPos = rt.anchoredPosition; _bodySize = rt.sizeDelta; _bodyLayoutSaved = true; }
+            rt.anchoredPosition = bodyOnly ? new Vector2(_bodyPos.x, _bodyOnlyCentre) : _bodyPos;
+            rt.sizeDelta = bodyOnly ? new Vector2(_bodySize.x + _bodyOnlyWiden, _bodyOnlyHeight) : _bodySize;
         }
 
         private void SetHidden()

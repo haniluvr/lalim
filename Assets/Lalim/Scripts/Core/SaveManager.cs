@@ -44,6 +44,18 @@ namespace Lalim.Core
         
         public const int MAX_SLOTS = 3;
 
+        public const string DEFAULT_PLAYER_NAME = "Player";
+        public const int MAX_NAME_LENGTH = 16;
+
+        /// <summary>Trimmed, length-capped player name without rich-text brackets; empty → "Player".</summary>
+        public static string SanitizeName(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return DEFAULT_PLAYER_NAME;
+            string clean = raw.Replace("<", "").Replace(">", "").Replace("\n", " ").Replace("\r", "").Trim();
+            if (clean.Length > MAX_NAME_LENGTH) clean = clean.Substring(0, MAX_NAME_LENGTH).TrimEnd();
+            return clean.Length == 0 ? DEFAULT_PLAYER_NAME : clean;
+        }
+
         public bool HasCurrentSave => File.Exists(GetSavePath(CurrentSlot));
 
         private string GetSavePath(int slot)
@@ -68,6 +80,16 @@ namespace Lalim.Core
         public bool HasSave(int slot)
         {
             return File.Exists(GetSavePath(slot));
+        }
+
+        /// <summary>First slot with no save, or -1 when all are taken.</summary>
+        public int FirstEmptySlot()
+        {
+            for (int i = 0; i < MAX_SLOTS; i++)
+            {
+                if (!HasSave(i)) return i;
+            }
+            return -1;
         }
 
         /// <summary>Starts a new game. Nothing is written until the player saves (and picks a slot);
@@ -106,6 +128,45 @@ namespace Lalim.Core
             if (!File.Exists(path)) return null;
             try { return JsonUtility.FromJson<SaveData>(File.ReadAllText(path)); }
             catch { return null; }
+        }
+
+        /// <summary>
+        /// Renames the player on a saved slot. Only the name changes: the slot's progress and
+        /// timestamp stay as they were, and the running game's state is never written into it.
+        /// If the session is saving to that slot, its in-memory name follows.
+        /// </summary>
+        public bool RenameSlot(int slot, string newName)
+        {
+            if (slot < 0 || slot >= MAX_SLOTS || !HasSave(slot)) return false;
+            string name = SanitizeName(newName);
+            try
+            {
+                SaveData data = JsonUtility.FromJson<SaveData>(File.ReadAllText(GetSavePath(slot)));
+                if (data == null) return false;
+                data.playerName = name;
+                File.WriteAllText(GetSavePath(slot), JsonUtility.ToJson(data, true));
+
+                // Keep the backup's name in step so a fallback load doesn't bring the old name back.
+                string backupPath = GetBackupPath(slot);
+                if (File.Exists(backupPath))
+                {
+                    SaveData backup = JsonUtility.FromJson<SaveData>(File.ReadAllText(backupPath));
+                    if (backup != null)
+                    {
+                        backup.playerName = name;
+                        File.WriteAllText(backupPath, JsonUtility.ToJson(backup, true));
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveManager] Rename failed for Slot {slot + 1}: {e.Message}");
+                return false;
+            }
+
+            if (IsSlotBound && CurrentSlot == slot && CurrentSave != null) CurrentSave.playerName = name;
+            if (_logSaveOperations) Debug.Log($"[SaveManager] Slot {slot + 1} renamed to '{name}'");
+            return true;
         }
 
         public void SetCurrentSlot(int slot)
@@ -180,6 +241,8 @@ namespace Lalim.Core
         public void EnsureNewGameSlotBound()
         {
             if (IsSlotBound || Origin != SessionOrigin.NewGame) return;
+            // Never claim a slot that already holds a save: the player picks one from the pause menu instead.
+            if (HasSave(CurrentSlot)) return;
             SaveToSlot(CurrentSlot);
         }
 
@@ -289,9 +352,15 @@ namespace Lalim.Core
             if (File.Exists(savePath)) File.Delete(savePath);
             if (File.Exists(backupPath)) File.Delete(backupPath);
 
-            if (slot == CurrentSlot)
+            // Only a session bound to this slot loses its data. An unsaved new game merely
+            // *prefers* CurrentSlot, so its in-memory progress must survive another slot's delete.
+            if (slot == CurrentSlot && IsSlotBound)
             {
                 CurrentSave = new SaveData();
+                // Unbind, or the next auto-save (focus loss, quit) would write the slot back.
+                Origin = SessionOrigin.Unknown;
+                HasSavedThisSession = false;
+                HasUnsavedProgress = false;
             }
             Debug.Log($"[SaveManager] Save data deleted for Slot {slot + 1}");
         }
@@ -425,7 +494,7 @@ namespace Lalim.Core
     public class SaveData
     {
         // Metadata
-        public string playerName = "Player";
+        public string playerName = SaveManager.DEFAULT_PLAYER_NAME;
         public string lastSaveTimestamp;
         public int lastRegion = -1; // -1 = none
 
@@ -442,6 +511,11 @@ namespace Lalim.Core
 
         // Zone completion (RegionProgressTracker)
         public List<string> completedZoneIds = new List<string>();
+
+        // Branch scenes at the Waterline (Mechanics/Branch/BranchChoices): the circle chosen after
+        // Luzon, the Visayas and Mindanao (-1 = not chosen yet), and the ending they led to (-1 = none).
+        public int[] branchChoices = { -1, -1, -1 };
+        public int endingId = -1;
 
         // DDA Metrics
         public float difficultyLevel = GameConstants.DDA.DEFAULT_DIFFICULTY;

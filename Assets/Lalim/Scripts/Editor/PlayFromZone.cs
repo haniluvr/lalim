@@ -11,7 +11,7 @@ using Lalim.Mechanics.Quest;
 namespace Lalim.EditorTools
 {
     /// <summary>
-    /// Tools ▸ Lalim ▸ Play From ▸ Level N · Zone M — for testing: opens the level and plays it as if
+    /// Tools ▸ Lalim ▸ Play From ▸ Level N · Zone M (Levels 1–3) — for testing: opens the level and plays it as if
     /// every earlier zone were finished (its steps done, cleansed, its gifts in the inventory, earlier
     /// levels complete), starting at that zone's checkpoint (Zone 1: the level's own spawn). A zone
     /// can name a different test start with a child checkpoint called "PlayFrom_Start" (its trigger
@@ -30,6 +30,7 @@ namespace Lalim.EditorTools
         private const string ItemsFolder = "Assets/Lalim/Data/Items";
         private const string Level1Scene = "Assets/Lalim/Scenes/Levels/01_Luzon/02_Luzon.unity";
         private const string Level2Scene = "Assets/Lalim/Scenes/Levels/02_Visayas/03_Visayas.unity";
+        private const string Level3Scene = "Assets/Lalim/Scenes/Levels/03_Mindanao/04_Mindanao.unity";
 
         [MenuItem("Tools/Lalim/Play From/Level 1 · Zone 1", false, 1)] private static void L1Z1() => Play(Level1Scene, 0);
         [MenuItem("Tools/Lalim/Play From/Level 1 · Zone 2", false, 2)] private static void L1Z2() => Play(Level1Scene, 1);
@@ -37,8 +38,11 @@ namespace Lalim.EditorTools
         [MenuItem("Tools/Lalim/Play From/Level 2 · Zone 1", false, 20)] private static void L2Z1() => Play(Level2Scene, 0);
         [MenuItem("Tools/Lalim/Play From/Level 2 · Zone 2", false, 21)] private static void L2Z2() => Play(Level2Scene, 1);
         [MenuItem("Tools/Lalim/Play From/Level 2 · Zone 3", false, 22)] private static void L2Z3() => Play(Level2Scene, 2);
+        [MenuItem("Tools/Lalim/Play From/Level 3 · Zone 1", false, 40)] private static void L3Z1() => Play(Level3Scene, 0);
+        [MenuItem("Tools/Lalim/Play From/Level 3 · Zone 2", false, 41)] private static void L3Z2() => Play(Level3Scene, 1);
+        [MenuItem("Tools/Lalim/Play From/Level 3 · Zone 3", false, 42)] private static void L3Z3() => Play(Level3Scene, 2);
 
-        [MenuItem("Tools/Lalim/Play From/Restore My Save", false, 40)]
+        [MenuItem("Tools/Lalim/Play From/Restore My Save", false, 60)]
         private static void RestoreMenu() => Debug.Log(Restore());
 
         [MenuItem("Tools/Lalim/Play From/Restore My Save", true)]
@@ -114,7 +118,7 @@ namespace Lalim.EditorTools
                 if (done) save.completedZoneIds.Add(zone.ZoneId);
             }
 
-            // Earlier levels complete, with the relics Level 2 needs.
+            // Earlier levels complete, with the relics the later levels need.
             save.luzonStatus = (int)(region == Region.Luzon ? RegionStatus.Unlocked : RegionStatus.Completed);
             if (region != Region.Luzon)
             {
@@ -122,6 +126,15 @@ namespace Lalim.EditorTools
                 foreach (string id in GameConstants.Zones.GetZonesForRegion(Region.Luzon))
                     if (!save.completedZoneIds.Contains(id)) save.completedZoneIds.Add(id);
                 foreach (string id in new[] { GameConstants.Relics.RADIANT_CONCH, GameConstants.Relics.COMPASS, GameConstants.Relics.WOVEN_NET_FRAGMENT })
+                    Give(save, id, items);
+            }
+            if (region == Region.Mindanao)
+            {
+                // Level 3: Visayas done, with Moontide, the Kataw gift and the Pearl of Luminescence.
+                save.mindanaoStatus = (int)RegionStatus.Unlocked;
+                foreach (string id in GameConstants.Zones.GetZonesForRegion(Region.Visayas))
+                    if (!save.completedZoneIds.Contains(id)) save.completedZoneIds.Add(id);
+                foreach (string id in new[] { GameConstants.Relics.MOONTIDE, GameConstants.Relics.KATAW_GIFT, GameConstants.Relics.PEARL_OF_LUMINESCENCE })
                     Give(save, id, items);
             }
             if (region == Region.Luzon) { save.collectedTrashIds?.Clear(); save.selectedTrashIds?.Clear(); }

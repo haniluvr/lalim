@@ -2,13 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Lalim.Core;
-using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 namespace Lalim.UI
 {
     /// <summary>
     /// Dynamic Main Menu that changes based on whether save data exists.
-    /// Handles multiple save slots.
+    /// Load Game opens the shared 3-slot modal (SaveSlotsModalUI) in Load mode.
+    /// Escape / Android back closes the open modal.
     /// </summary>
     public class MainMenuUI : MonoBehaviour
     {
@@ -23,11 +24,8 @@ namespace Lalim.UI
         [SerializeField] private Button _creditsButton;
         [SerializeField] private Button _exitButton;
 
-        [Header("Load Game Sub-Menu")]
-        [SerializeField] private GameObject _loadGamePanel;
-        [SerializeField] private Button _closeLoadGameButton;
-        [SerializeField] private List<Button> _slotButtons;
-        [SerializeField] private List<TMP_Text> _slotTexts;
+        [Header("Load Game")]
+        [SerializeField] private SaveSlotsModalUI _saveSlotsModal;
 
         [Header("Settings")]
         [SerializeField] private SettingsModalUI _settingsModal;
@@ -42,7 +40,11 @@ namespace Lalim.UI
             if (_playButton != null) _playButton.onClick.AddListener(OnPlayClicked);
             if (_loadGameButton != null) _loadGameButton.onClick.AddListener(OnLoadGameMenuOpened);
             if (_exitButton != null) _exitButton.onClick.AddListener(OnExit);
-            if (_closeLoadGameButton != null) _closeLoadGameButton.onClick.AddListener(OnLoadGameMenuClosed);
+            if (_saveSlotsModal != null)
+            {
+                _saveSlotsModal.gameObject.SetActive(false);
+                _saveSlotsModal.SlotsChanged += OnSlotsChanged; // a deleted slot may leave nothing to load
+            }
 
             if (_settingsButton != null) _settingsButton.onClick.AddListener(OnSettingsMenuOpened);
             if (_settingsModal != null)
@@ -53,16 +55,6 @@ namespace Lalim.UI
 
             if (_creditsButton != null) _creditsButton.onClick.AddListener(OnCreditsMenuOpened);
             if (_closeCreditsButton != null) _closeCreditsButton.onClick.AddListener(OnCreditsMenuClosed);
-
-            // Bind slot buttons
-            for (int i = 0; i < _slotButtons.Count; i++)
-            {
-                int slotIndex = i; // local capture for lambda
-                if (_slotButtons[i] != null)
-                {
-                    _slotButtons[i].onClick.AddListener(() => OnSlotSelected(slotIndex));
-                }
-            }
 
             // Set game state to Menu
             if (GameManager.Instance != null)
@@ -76,6 +68,17 @@ namespace Lalim.UI
         private void OnDestroy()
         {
             if (_settingsModal != null) _settingsModal.SaveDataErased -= SetupMenuState;
+            if (_saveSlotsModal != null) _saveSlotsModal.SlotsChanged -= OnSlotsChanged;
+        }
+
+        private void Update()
+        {
+            bool back = Input.GetKeyDown(KeyCode.Escape)
+                     || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame);
+            if (!back) return;
+
+            if (_saveSlotsModal != null && _saveSlotsModal.IsOpen) _saveSlotsModal.Back();
+            else if (_settingsModal != null && _settingsModal.IsOpen) _settingsModal.Back();
         }
 
         private void SetupMenuState()
@@ -88,7 +91,6 @@ namespace Lalim.UI
             }
 
             _mainPanel.SetActive(true);
-            if (_loadGamePanel != null) _loadGamePanel.SetActive(false);
             if (_creditsPanel != null) _creditsPanel.SetActive(false);
 
             bool hasAnySave = SaveManager.Instance != null && SaveManager.Instance.HasAnySave();
@@ -114,57 +116,69 @@ namespace Lalim.UI
 
         // The play button is labelled NEW GAME: it always starts a fresh game (loading → name input →
         // tutorial …). Existing saves are only resumed from Load Game. Nothing is overwritten here —
-        // a new game only claims a slot once the player saves from the pause menu.
-        private void OnPlayClicked() => OnNewGame(0);
+        // a new game only claims a slot once the player saves from the pause menu (or, at the first
+        // checkpoint, the preferred slot below — but only if it's still empty).
+        private void OnPlayClicked()
+        {
+            int preferred = SaveManager.Instance != null ? SaveManager.Instance.FirstEmptySlot() : 0;
+            OnNewGame(Mathf.Max(0, preferred));
+        }
 
         private void OnNewGame(int slotIndex)
         {
-            Debug.Log($"[MainMenu] New Game on Slot {slotIndex + 1} - Routing to Name Input Scene");
-            
+            Debug.Log($"[MainMenu] New Game on Slot {slotIndex + 1} - Routing to the intro cutscene");
+
             if (SaveManager.Instance != null)
             {
                 // Nothing is written yet: the player picks where to save from the pause menu.
                 SaveManager.Instance.BeginNewGame(slotIndex);
             }
 
+            // The intro cutscene asks for the player's name (shot 4) and then loads the Tutorial.
             if (SceneLoader.Instance != null)
             {
-                SceneLoader.Instance.LoadScene(GameConstants.Scenes.NAME_INPUT);
+                SceneLoader.Instance.LoadScene(GameConstants.Scenes.CUTSCENE);
             }
             else
             {
-                UnityEngine.SceneManagement.SceneManager.LoadScene(GameConstants.Scenes.NAME_INPUT);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(GameConstants.Scenes.CUTSCENE);
             }
-        }
-
-        private void OnContinue()
-        {
-            Debug.Log("[MainMenu] Continue pressed");
-
-            if (SaveManager.Instance != null)
-            {
-                // Simple logic: Just load the last used slot (CurrentSlot)
-                // A robust system might check timestamps across slots.
-                SaveManager.Instance.LoadGame();
-            }
-
-            StartGame();
         }
 
         private void OnLoadGameMenuOpened()
         {
-            _mainPanel.SetActive(false);
-            if (_loadGamePanel != null)
+            if (_saveSlotsModal == null)
             {
-                _loadGamePanel.SetActive(true);
-                RefreshSlotsUI();
+                Debug.LogWarning("[MainMenuUI] No Save Slots Modal assigned — run Tools/Lalim/Abilities/8. Build Save Slots Modal.");
+                return;
             }
+            _saveSlotsModal.OpenLoad(OnLoadSlot);
         }
 
-        private void OnLoadGameMenuClosed()
+        private void OnLoadSlot(int slotIndex)
         {
-            if (_loadGamePanel != null) _loadGamePanel.SetActive(false);
-            _mainPanel.SetActive(true);
+            Debug.Log($"[MainMenu] Loading Slot {slotIndex + 1}");
+            SaveManager save = SaveManager.Instance;
+            if (save == null) return;
+
+            save.SetCurrentSlot(slotIndex);
+            if (!save.LoadGame())
+            {
+                _saveSlotsModal.ShowStatus("This save couldn't be loaded.");
+                _saveSlotsModal.Refresh();
+                return;
+            }
+            _saveSlotsModal.ForceClose();
+            StartGame();
+        }
+
+        private void OnSlotsChanged()
+        {
+            SaveManager save = SaveManager.Instance;
+            if (save != null && save.HasAnySave()) return;
+            // Last save deleted: the modal stays open (all slots read "Empty") and the menu
+            // re-checks the Load button.
+            SetupMenuState();
         }
 
         private void OnSettingsMenuOpened()
@@ -182,51 +196,20 @@ namespace Lalim.UI
 
         private void OnCreditsMenuOpened()
         {
+            // No credits panel in the menu: play the end credits scene (it comes back here when it ends).
+            if (_creditsPanel == null)
+            {
+                SceneLoader.Ensure().LoadScene(GameConstants.Scenes.CREDITS);
+                return;
+            }
             _mainPanel.SetActive(false);
-            if (_creditsPanel != null) _creditsPanel.SetActive(true);
+            _creditsPanel.SetActive(true);
         }
 
         private void OnCreditsMenuClosed()
         {
             if (_creditsPanel != null) _creditsPanel.SetActive(false);
             _mainPanel.SetActive(true);
-        }
-
-        private void RefreshSlotsUI()
-        {
-            if (SaveManager.Instance == null) return;
-
-            for (int i = 0; i < _slotButtons.Count; i++)
-            {
-                if (i >= SaveManager.MAX_SLOTS) break;
-
-                bool slotHasSave = SaveManager.Instance.HasSave(i);
-                if (_slotTexts.Count > i && _slotTexts[i] != null)
-                {
-                    _slotTexts[i].text = slotHasSave ? $"Save Slot {i + 1}\n<size=80%>(Load Data)</size>" : $"Save Slot {i + 1}\n<size=80%>(Create New Game)</size>";
-                }
-            }
-        }
-
-        private void OnSlotSelected(int slotIndex)
-        {
-            Debug.Log($"[MainMenu] Slot {slotIndex + 1} selected");
-            
-            if (SaveManager.Instance != null)
-            {
-                if (SaveManager.Instance.HasSave(slotIndex))
-                {
-                    // Load existing
-                    SaveManager.Instance.SetCurrentSlot(slotIndex);
-                    SaveManager.Instance.LoadGame();
-                    StartGame();
-                }
-                else
-                {
-                    // Create new
-                    OnNewGame(slotIndex);
-                }
-            }
         }
 
         private void StartGame()

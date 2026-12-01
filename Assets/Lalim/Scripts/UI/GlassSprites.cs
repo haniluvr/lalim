@@ -6,12 +6,25 @@ namespace Lalim.UI
     /// <summary>
     /// Generated sprites for the frosted-glass minigame panels (Sea Sensors, coral site prep):
     /// rounded cards and outlines (9-sliced), a top sheen, arc rings, circles, an alert ring, a check, a triangle,
-    /// a light bulb, a chevron and a closed eye.
+    /// a light bulb, a chevron, a closed eye and soft glows.
     /// Made once at runtime, so the panels need no art.
     /// </summary>
     public static class GlassSprites
     {
-        private static Sprite _rounded, _roundedOutline, _roundedSheen, _ring, _ringWide, _circle, _circleOutline, _alertRing, _check, _triangle, _bulb, _chevron, _closedEye;
+        private static Sprite _rounded, _roundedOutline, _roundedSheen, _ring, _ringWide, _circle, _circleOutline, _alertRing, _check, _triangle, _bulb, _chevron, _closedEye, _glow, _glowRounded;
+
+        // Soft light with no edge, brightest in the middle: a halo behind a round button (tutorial spotlight).
+        public static Sprite Glow => _glow ??= Make(256, 0, (x, y) =>
+        {
+            float t = Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(128f, 128f)) / 127f);
+            return t * t;
+        });
+        // The same soft light for a bar (9-sliced): solid in the middle, fading out over the border.
+        public static Sprite GlowRounded => _glowRounded ??= Make(128, 48, (x, y) =>
+        {
+            float t = Mathf.Clamp01(-RoundedSdf(x, y, 128, 48) / 44f);
+            return t * t;
+        });
 
         public static Sprite Rounded => _rounded ??= Make(128, 48, (x, y) => RoundedBox(x, y, 128, 48));
         public static Sprite RoundedOutline => _roundedOutline ??= Make(128, 48, (x, y) =>

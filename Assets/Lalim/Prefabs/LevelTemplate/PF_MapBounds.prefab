@@ -496,6 +496,8 @@ MonoBehaviour:
   _boundsCenter: {x: -23.51578, y: -6.8109245, z: 25.695251}
   _boundsSize: {x: 157.68001, y: 100, z: 259.19995}
   _useSphericalBounds: 0
+  _useCylinderBounds: 0
+  _cylinderSegments: 32
   _generateColliders: 1
   _barrierThickness: 2
   _enableCurrentPushback: 1

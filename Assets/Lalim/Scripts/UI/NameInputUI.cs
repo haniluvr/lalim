@@ -27,11 +27,7 @@ namespace Lalim.UI
 
         private void OnSubmit()
         {
-            string playerName = "Player";
-            if (_nameInputField != null && !string.IsNullOrWhiteSpace(_nameInputField.text))
-            {
-                playerName = _nameInputField.text.Trim();
-            }
+            string playerName = SaveManager.SanitizeName(_nameInputField != null ? _nameInputField.text : null);
 
             // Keep the name on the current save; it's written when the player first saves
             // (a new game only claims a slot once the player picks one in the pause menu).

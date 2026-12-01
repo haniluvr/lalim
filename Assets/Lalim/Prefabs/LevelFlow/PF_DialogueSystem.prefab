@@ -277,7 +277,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &376590243243349957
 RectTransform:
   m_ObjectHideFlags: 0
@@ -287,15 +287,15 @@ RectTransform:
   m_GameObject: {fileID: 974621134349370313}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.048125, y: 1.048125, z: 1.048125}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 6209694068488206328}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1.2}
-  m_AnchoredPosition: {x: -8, y: 0}
-  m_SizeDelta: {x: 8, y: 0}
+  m_AnchorMin: {x: 0.0012360939, y: 0.008}
+  m_AnchorMax: {x: 0.0012360939, y: 1.216}
+  m_AnchoredPosition: {x: -7.200012, y: -7.1000004}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &233268915952816818
 CanvasRenderer:
@@ -325,7 +325,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 025ce5633b2654aa6930debd059b86d4, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -348,7 +348,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 2
-  m_AspectRatio: 0.78
+  m_AspectRatio: 0.821192
 --- !u!1 &1072271701891256378
 GameObject:
   m_ObjectHideFlags: 0
@@ -489,19 +489,19 @@ MonoBehaviour:
   - speaker: Manunubo
     sprite: {fileID: 21300000, guid: b200c35a1a9ce46de87dad03e3c6fd6a, type: 3}
     scale: 0
-  - speaker: Kataw Elder
+  - speaker: Tatay Jose
     sprite: {fileID: 21300000, guid: 39ab10eda5e764b249bfe0e133ddc277, type: 3}
     scale: 0
-  - speaker: Amihan
+  - speaker: Camila
     sprite: {fileID: 21300000, guid: 450ce79f230534a018cb277a9814a1df, type: 3}
     scale: 0
-  - speaker: Lakan
+  - speaker: Roderick
     sprite: {fileID: 21300000, guid: f38534e08e7cc4ac88b6b846bcc7aa6a, type: 3}
     scale: 0
-  - speaker: Dalisay
-    sprite: {fileID: 21300000, guid: 450ce79f230534a018cb277a9814a1df, type: 3}
+  - speaker: Enriko
+    sprite: {fileID: 21300000, guid: f38534e08e7cc4ac88b6b846bcc7aa6a, type: 3}
     scale: 0
-  - speaker: Inang Sela
+  - speaker: Nanay Emcy
     sprite: {fileID: 21300000, guid: d832f81a320164457a6cf57265a44f46, type: 3}
     scale: 0
   - speaker: Kataw Fisher
@@ -518,9 +518,34 @@ MonoBehaviour:
     scale: 0
   - speaker: Bakunawa
     sprite: {fileID: 21300000, guid: 98ff43a059474472b95d047b2b512e79, type: 3}
-    scale: 1.5
-  _bodyLeftWithPortrait: 0.142
-  _bodyInsetWithPortrait: 28
+    scale: 0
+  - speaker: Sirena
+    sprite: {fileID: 21300000, guid: 7cef68d2ebad84bd08008e4f84b4ff74, type: 3}
+    scale: 0
+  - speaker: Bulalakaw
+    sprite: {fileID: 21300000, guid: 0a5e56da1db02471294f9139205cfda0, type: 3}
+    scale: 0
+  - speaker: "Y\xFAmud"
+    sprite: {fileID: 21300000, guid: b178fa8df85fc4456ab532fb4726f9b3, type: 3}
+    scale: 0
+  - speaker: Yumud
+    sprite: {fileID: 21300000, guid: b178fa8df85fc4456ab532fb4726f9b3, type: 3}
+    scale: 0
+  - speaker: Tambanokano
+    sprite: {fileID: 21300000, guid: 58703850fca1c462ba0f02896053f5b3, type: 3}
+    scale: 0
+  - speaker: Unknown
+    sprite: {fileID: 21300000, guid: 77a16c5d4592c49f7a2cae6b0be30f4a, type: 3}
+    scale: 0
+  - speaker: Kian
+    sprite: {fileID: 21300000, guid: bb077ea0319c544dcbc730dee09d2dd3, type: 3}
+    scale: 0
+  - speaker: Jazon
+    sprite: {fileID: 21300000, guid: 42e67c4f9407f4cf4abf7f01fc6d3223, type: 3}
+    scale: 0
+  - speaker: Kapitan Ariston
+    sprite: {fileID: 21300000, guid: 3c52e457f3931446f966f28db09c4d61, type: 3}
+    scale: 0
   _npcNameMin: {x: 0.142, y: 0.77}
   _npcNameMax: {x: 0.5, y: 1}
   _playerNameMin: {x: 0.615, y: 0.77}
@@ -533,6 +558,13 @@ MonoBehaviour:
   _nextIndicatorFadeSeconds: 0.3
   _nextIndicatorBob: 5
   _nextIndicatorBobSpeed: 4
+  _narrationBoxMin: {x: 0.1, y: 0.07}
+  _narrationBoxMax: {x: 0.9, y: 0.4}
+  _narrationFontSize: 40
+  _narrationTextColor: {r: 0.97, g: 0.98, b: 1, a: 1}
+  _narrationIndicatorColor: {r: 1, g: 1, b: 1, a: 0.95}
+  _narrationShadeHeight: 0.5
+  _narrationShadeStrength: 0.78
   _autoDelayBase: 1.2
   _autoDelayPerChar: 0.03
 --- !u!1 &1464712560491272766
@@ -666,7 +698,7 @@ RectTransform:
   m_AnchorMin: {x: 0.06, y: 0}
   m_AnchorMax: {x: 0.94, y: 0}
   m_AnchoredPosition: {x: 0, y: 24}
-  m_SizeDelta: {x: 0, y: 344.27692}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &1652133499863691966
 CanvasRenderer:
@@ -735,7 +767,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &8517760653082648440
 RectTransform:
   m_ObjectHideFlags: 0
@@ -987,7 +1019,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4294115187
   m_fontColor: {r: 0.45, g: 1, b: 0.95, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1000,7 +1032,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1855,7 +1887,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -5, y: -2}
   m_SizeDelta: {x: -56, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4039382656254736499
@@ -1908,7 +1940,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2228,7 +2260,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4282394130
   m_fontColor: {r: 0.07, g: 0.15, b: 0.25, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2241,7 +2273,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

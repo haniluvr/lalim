@@ -58,15 +58,21 @@ namespace Lalim.UI
             {
                 SetAlpha(Mathf.MoveTowards(_alpha, targetAlpha, Lalim.Core.PauseClock.DeltaTime * _fadeSpeed));
             }
+            else if (_group != null && !Mathf.Approximately(_group.alpha, _alpha * HudPartVisibility.FactorOf(gameObject)))
+            {
+                SetAlpha(_alpha);   // the HUD part (tutorial) is fading in or out
+            }
         }
 
         private void SetAlpha(float a)
         {
             _alpha = a;
             if (_group == null) return;
-            _group.alpha = a;
-            _group.interactable = a > 0.5f;
-            _group.blocksRaycasts = a > 0.5f;
+            // Times the HUD part's fade: the tutorial keeps this hidden until it's taught.
+            bool tappable = a > 0.5f && HudPartVisibility.IsShown(gameObject);
+            _group.alpha = a * HudPartVisibility.FactorOf(gameObject);
+            _group.interactable = tappable;
+            _group.blocksRaycasts = tappable;
         }
 
         // Calls the target directly: a UI click can land after PlayerController.Update, and

@@ -29,6 +29,7 @@ namespace Lalim.UI
                 case GameConstants.Relics.RADIANT_CONCH: shape = Conch; break;
                 case GameConstants.Relics.WOVEN_NET_FRAGMENT: shape = Net; break;
                 case GameConstants.Relics.COMPASS: shape = Compass; break;
+                case GameConstants.Relics.PEARL_OF_LUMINESCENCE: shape = Pearl; break;
                 default: return null;
             }
             s = Draw(itemId, shape);
@@ -153,6 +154,25 @@ namespace Lalim.UI
         }
 
         // ───────────────────────── Compass ─────────────────────────
+
+        /// <summary>A pearl with a crescent highlight and three rays of light.</summary>
+        private static float Pearl(Vector2 p)
+        {
+            float r = (p - new Vector2(0f, -0.08f)).magnitude;
+            if (r < 0.46f)
+            {
+                // Hollow crescent highlight inside the solid pearl.
+                Vector2 h = p - new Vector2(-0.14f, 0.06f);
+                bool shine = h.magnitude < 0.2f && (h - new Vector2(0.07f, -0.07f)).magnitude > 0.18f;
+                return shine ? 0f : 1f;
+            }
+            for (int i = -1; i <= 1; i++)
+            {
+                Vector2 dir = Rotate(Vector2.up, i * 40f);
+                if (Segment(p, dir * 0.6f + new Vector2(0f, -0.08f), dir * 0.82f + new Vector2(0f, -0.08f)) < 0.045f) return 1f;
+            }
+            return 0f;
+        }
 
         private static float Compass(Vector2 p)
         {

@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: The Anomaly in the Shallows
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6591cc289e829457b8c96263bf3a7d37, type: 2}
-  m_sharedMaterial: {fileID: 422139724142475928, guid: 6591cc289e829457b8c96263bf3a7d37,
+  m_fontAsset: {fileID: 11400000, guid: 88e07a4bc8e014a249f5f30ee843490e, type: 2}
+  m_sharedMaterial: {fileID: -6003450409114776340, guid: 88e07a4bc8e014a249f5f30ee843490e,
     type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -483,8 +483,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ACT I
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0f713b1d4c292435f9462be08b58d785, type: 2}
-  m_sharedMaterial: {fileID: 2911832527747969364, guid: 0f713b1d4c292435f9462be08b58d785,
+  m_fontAsset: {fileID: 11400000, guid: d161d8bc206f746fdbc56232cc55573f, type: 2}
+  m_sharedMaterial: {fileID: -3202544019935646377, guid: d161d8bc206f746fdbc56232cc55573f,
     type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}

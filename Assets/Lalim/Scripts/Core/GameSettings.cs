@@ -5,8 +5,8 @@ namespace Lalim.Core
 {
     public enum AudioChannel { Music, Voice, Sfx, Ambient }
 
-    /// <summary>The C / B / A rows on the Quality tab.</summary>
-    public enum QualityRow { Texture, Mapping, Shadow, Ambient, Sfx, Resolution }
+    /// <summary>The C / B / A rows on the Quality tab (values are stable; the screen orders them itself).</summary>
+    public enum QualityRow { Texture, Mapping, Shadow, Ambient, Sfx, Resolution, PostProcessing }
 
     /// <summary>
     /// Every player-facing setting, stored as one JSON blob in PlayerPrefs by SettingsManager.
@@ -25,15 +25,21 @@ namespace Lalim.Core
         public static int CustomizePreset => GraphicsPresetNames.Length - 1;
         public static readonly string[] TierNames = { "C", "B", "A" };
 
-        /// <summary>Row tiers each preset sets: Texture, Mapping, Shadow, Ambient, SFX, Resolution, then SSS.</summary>
+        /// <summary>Row tiers each preset sets, in QualityRow order: Texture, Mapping, Shadow, Ambient, SFX, Resolution, Post-Processing.</summary>
         private static readonly int[][] PresetTiers =
         {
-            new[] { 0, 0, 0, 0, 1, 1 }, // Smooth
-            new[] { 1, 1, 1, 1, 1, 1 }, // Medium
-            new[] { 2, 2, 2, 1, 2, 2 }, // High
-            new[] { 2, 2, 2, 2, 2, 2 }, // Ultra
+            new[] { 0, 0, 0, 0, 0, 0, 0 }, // Smooth
+            new[] { 1, 1, 1, 0, 0, 0, 0 }, // Medium
+            new[] { 2, 2, 2, 1, 1, 1, 1 }, // High
+            new[] { 2, 2, 2, 2, 2, 2, 2 }, // Ultra
         };
+        private static readonly int[] PresetAntiAliasing = { 0, 1, 2, 2 };            // OFF, B, A, A
+        private static readonly bool[] PresetDepthOfField = { false, false, false, true };
+        private static readonly bool[] PresetLowPower = { true, true, true, false };
         private static readonly bool[] PresetSss = { false, false, true, true };
+
+        /// <summary>Anti-Aliasing row: OFF, B (2× MSAA), A (4× MSAA).</summary>
+        public static readonly string[] AntiAliasingNames = { "OFF", "B", "A" };
 
         // ── Audio (0–10) ────────────────────────────
         public int music = 7;
@@ -55,8 +61,16 @@ namespace Lalim.Core
         public int ambientQuality = 1;
         public int sfxQuality = 1;
         public int resolutionQuality = 1;
+        public int postProcessingQuality = 1;     // glow quality: C quarter-res, B half-res, A full quality (colour grading always)
         public bool sssQuality;
-        public bool highFrameRate = true;         // 60 fps; off = 30 fps (battery saver)
+        public int antiAliasing = 1;              // 0 off, 1 = B (2× MSAA), 2 = A (4× MSAA)
+        public bool depthOfField;                 // soft blur in the far distance
+        public bool lowPowerMode;                 // 30 fps cap: battery and heat saver
+        public bool ultimateQuality;              // above Ultra: full resolution, 4× MSAA, longest draw distance
+        public bool recommendedApplied;           // the device-recommended preset was set once on first launch
+
+        // Older saves stored the frame-rate row; read once to carry "30 fps" over into Low Power Mode.
+        [SerializeField] private bool highFrameRate = true;
 
         // ── Controls ────────────────────────────────
         public bool gyroscope;                    // tilt the phone to look around
@@ -81,6 +95,8 @@ namespace Lalim.Core
             graphicsPreset = Mathf.Clamp(graphicsPreset, 0, CustomizePreset);
             foreach (QualityRow row in Enum.GetValues(typeof(QualityRow)))
                 SetTier(row, GetTier(row));
+            antiAliasing = Mathf.Clamp(antiAliasing, 0, AntiAliasingNames.Length - 1);
+            if (!highFrameRate) { lowPowerMode = true; highFrameRate = true; }
             cameraSensitivity = Mathf.Clamp(cameraSensitivity, 1, SensitivitySteps);
         }
 
@@ -150,6 +166,7 @@ namespace Lalim.Core
                 case QualityRow.Shadow: return shadowQuality;
                 case QualityRow.Ambient: return ambientQuality;
                 case QualityRow.Sfx: return sfxQuality;
+                case QualityRow.PostProcessing: return postProcessingQuality;
                 default: return resolutionQuality;
             }
         }
@@ -164,6 +181,7 @@ namespace Lalim.Core
                 case QualityRow.Shadow: shadowQuality = tier; break;
                 case QualityRow.Ambient: ambientQuality = tier; break;
                 case QualityRow.Sfx: sfxQuality = tier; break;
+                case QualityRow.PostProcessing: postProcessingQuality = tier; break;
                 default: resolutionQuality = tier; break;
             }
         }
@@ -175,7 +193,19 @@ namespace Lalim.Core
             if (graphicsPreset == CustomizePreset) return;
             int[] tiers = PresetTiers[graphicsPreset];
             for (int i = 0; i < tiers.Length; i++) SetTier((QualityRow)i, tiers[i]);
+            antiAliasing = PresetAntiAliasing[graphicsPreset];
+            depthOfField = PresetDepthOfField[graphicsPreset];
+            lowPowerMode = PresetLowPower[graphicsPreset];
             sssQuality = PresetSss[graphicsPreset];
+        }
+
+        /// <summary>Fresh settings on the preset recommended for this device.</summary>
+        public static GameSettings ForThisDevice()
+        {
+            var s = new GameSettings();
+            s.ApplyPreset(DeviceProfile.RecommendedPreset);
+            s.recommendedApplied = true;
+            return s;
         }
 
         /// <summary>Changing a single row turns the preset into "Customize".</summary>
@@ -190,6 +220,7 @@ namespace Lalim.Core
         {
             get
             {
+                if (ultimateQuality) return CustomizePreset - 1;   // Ultra's quality level, then pushed further
                 if (graphicsPreset != CustomizePreset) return graphicsPreset;
                 float avg = (textureQuality + mappingQuality + shadowQuality + ambientQuality + resolutionQuality) / 5f;
                 return Mathf.Clamp(Mathf.RoundToInt(avg * 1.5f), 0, CustomizePreset - 1); // 0..2 → 0..3
@@ -204,6 +235,9 @@ namespace Lalim.Core
                 ? Mathf.Lerp(0.3f, 1f, (cameraSensitivity - 1) / 4f)
                 : Mathf.Lerp(1f, 2f, (cameraSensitivity - 5) / 5f);
 
-        public int TargetFrameRate => highFrameRate ? 60 : 30;
+        public int TargetFrameRate => lowPowerMode ? 30 : 60;
+
+        /// <summary>MSAA sample count for the Anti-Aliasing row (Ultimate always uses 4×).</summary>
+        public int MsaaSamples => ultimateQuality ? 4 : antiAliasing == 2 ? 4 : antiAliasing == 1 ? 2 : 1;
     }
 }

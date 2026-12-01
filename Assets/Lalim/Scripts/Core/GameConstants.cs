@@ -18,10 +18,14 @@ namespace Lalim.Core
             public const string NAME_INPUT = "03_NameInput";
             public const string CUTSCENE = "01_Cutscene";   // Scenes/Cutscene/01_Cutscene.unity
             public const string TUTORIAL = "01_Tutorial";
+            public const string MAGUAYAN = "Maguayan";     // Scenes/Others/Maguayan: the Realm (arrival after the tutorial, branch scenes)
             public const string TELEPORT = "TeleportScene";
             public const string LUZON = "02_Luzon";
             public const string VISAYAS = "03_Visayas";
             public const string MINDANAO = "04_Mindanao";
+            public const string WATERLINE = "Waterline";   // Scenes/Others/Waterline: the branch scenes
+            public const string ENDING = "Ending";         // the ending scene (not built yet)
+            public const string CREDITS = "Credits";       // Scenes/Others/Credits: the end credits (after the ending, and from the main menu)
 
             /// <summary>
             /// Returns the scene name for a given region.

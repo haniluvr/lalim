@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -14,11 +13,13 @@ namespace Lalim.UI
     ///
     /// Save:
     ///  - Loaded game (or already saved once this session) → saves straight to its slot.
-    ///  - New game that was never saved → opens the slot picker; overwriting an occupied slot asks first.
+    ///  - New game that was never saved → opens the shared save-slot modal (SaveSlotsModalUI, Save mode);
+    ///    it asks before overwriting an occupied slot and lets the player rename / delete slots.
     ///  - Not allowed mid-challenge or while dead/respawning → short message instead.
     /// Exit (labelled "Exit" in the prefab; returns to the main menu):
     ///  - Nothing unsaved → goes straight back.
-    ///  - Unsaved progress → "Save & Exit / Exit Without Saving / Cancel".
+    ///  - Unsaved progress → "Save & Exit / Exit Without Saving / Cancel" (Save & Exit on a new game
+    ///    opens the slot modal first).
     ///
     /// Opened by the HUD pause button, Escape / Android back (InputManager.TriggerPause), or any
     /// PauseRequestedEvent. Escape inside a sub-panel goes back one step instead of resuming.
@@ -41,10 +42,7 @@ namespace Lalim.UI
         [SerializeField] private TMP_Text _statusText;
 
         [Header("Save slots")]
-        [SerializeField] private GameObject _slotsPanel;
-        [SerializeField] private Button[] _slotButtons = new Button[3];
-        [SerializeField] private TMP_Text[] _slotLabels = new TMP_Text[3];
-        [SerializeField] private Button _slotsBackButton;
+        [SerializeField] private SaveSlotsModalUI _saveSlots;
 
         [Header("Confirm dialog")]
         [SerializeField] private GameObject _confirmPanel;
@@ -79,13 +77,6 @@ namespace Lalim.UI
             Bind(_saveButton, OnSavePressed);
             Bind(_mainMenuButton, OnMainMenuPressed);
             Bind(_settingsButton, OpenSettings);
-            Bind(_slotsBackButton, () => ShowOnly(_pausePanel));
-
-            for (int i = 0; i < _slotButtons.Length; i++)
-            {
-                int slot = i;
-                Bind(_slotButtons[i], () => OnSlotChosen(slot));
-            }
             for (int i = 0; i < _confirmButtons.Length; i++)
             {
                 int index = i;
@@ -143,7 +134,7 @@ namespace Lalim.UI
             if (!IsOpen) { Open(); return; }
             if (_confirmPanel != null && _confirmPanel.activeSelf) { ShowOnly(_panelBeforeConfirm != null ? _panelBeforeConfirm : _pausePanel); return; }
             if (_settings != null && _settings.IsOpen) { _settings.Back(); return; }
-            if (_slotsPanel != null && _slotsPanel.activeSelf) { ShowOnly(_pausePanel); return; }
+            if (_saveSlots != null && _saveSlots.IsOpen) { _saveSlots.Back(); return; }
             Resume();
         }
 
@@ -167,8 +158,8 @@ namespace Lalim.UI
             IsOpen = false;
             PauseClock.SetPaused(false);
             SetActive(_pausePanel, false);
-            SetActive(_slotsPanel, false);
             SetActive(_confirmPanel, false);
+            if (_saveSlots != null) _saveSlots.ForceClose();
             if (_settings != null) _settings.ForceClose();
             SetRootVisible(false);
         }
@@ -184,8 +175,8 @@ namespace Lalim.UI
         private void ShowOnly(GameObject panel)
         {
             SetActive(_pausePanel, panel == _pausePanel);
-            SetActive(_slotsPanel, panel == _slotsPanel);
             SetActive(_confirmPanel, panel == _confirmPanel);
+            if (_saveSlots != null && _saveSlots.IsOpen) _saveSlots.ForceClose();
             if (_settings != null && panel != _settings.gameObject) _settings.gameObject.SetActive(false);
         }
 
@@ -244,57 +235,18 @@ namespace Lalim.UI
 
         private void OpenSlotPicker(Action afterSave)
         {
-            _afterSlotSave = afterSave;
-            RefreshSlotLabels();
-            ShowOnly(_slotsPanel);
-        }
-
-        private void RefreshSlotLabels()
-        {
-            SaveManager save = SaveManager.Instance;
-            for (int i = 0; i < _slotLabels.Length; i++)
+            if (_saveSlots == null)
             {
-                if (_slotLabels[i] == null) continue;
-                SaveData data = save != null ? save.PeekSlot(i) : null;
-                string title = $"Slot {i + 1}";
-                if (save != null && save.IsSlotBound && save.CurrentSlot == i) title += "  (current)";
-                _slotLabels[i].text = $"{title}\n<size=70%>{DescribeSlot(data)}</size>";
-            }
-        }
-
-        private static string DescribeSlot(SaveData data)
-        {
-            if (data == null) return "Empty";
-
-            string region = data.lastRegion >= 0 && Enum.IsDefined(typeof(Region), data.lastRegion)
-                ? ((Region)data.lastRegion).ToString()
-                : "Start";
-            int zones = data.completedZoneIds != null ? data.completedZoneIds.Count : 0;
-            string when = "";
-            if (DateTime.TryParse(data.lastSaveTimestamp, null, DateTimeStyles.RoundtripKind, out DateTime utc))
-            {
-                when = " · " + utc.ToLocalTime().ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
-            }
-            string name = string.IsNullOrEmpty(data.playerName) ? "Player" : data.playerName;
-            return $"{name} · {region} · {zones} zone{(zones == 1 ? "" : "s")}{when}";
-        }
-
-        private void OnSlotChosen(int slot)
-        {
-            SaveManager save = SaveManager.Instance;
-            if (save == null) return;
-
-            bool isOwnSlot = save.IsSlotBound && save.CurrentSlot == slot;
-            if (save.HasSave(slot) && !isOwnSlot)
-            {
-                Confirm($"Overwrite Slot {slot + 1}?",
-                        $"This replaces:\n<size=85%>{DescribeSlot(save.PeekSlot(slot))}</size>",
-                        ("Overwrite", () => SaveInto(slot)),
-                        ("Cancel", () => ShowOnly(_slotsPanel)));
+                // Modal not built: fall back to the preferred slot rather than not saving at all.
+                Debug.LogWarning("[PauseModalUI] No Save Slots Modal assigned — run Tools/Lalim/Abilities/8. Build Save Slots Modal.");
+                _afterSlotSave = afterSave;
+                SaveInto(SaveManager.Instance.CurrentSlot);
                 return;
             }
-
-            SaveInto(slot);
+            _afterSlotSave = afterSave;
+            ShowOnly(null);
+            // Overwrite is confirmed inside the modal; Back returns to the pause panel.
+            _saveSlots.OpenSave(SaveInto, () => { _afterSlotSave = null; ShowOnly(_pausePanel); });
         }
 
         private void SaveInto(int slot)
@@ -365,7 +317,7 @@ namespace Lalim.UI
 
         private void Confirm(string title, string message, params (string label, Action action)[] choices)
         {
-            _panelBeforeConfirm = _slotsPanel != null && _slotsPanel.activeSelf ? _slotsPanel : _pausePanel;
+            _panelBeforeConfirm = _pausePanel;
             if (_confirmTitle != null) _confirmTitle.text = title;
             if (_confirmMessage != null) _confirmMessage.text = message;
 

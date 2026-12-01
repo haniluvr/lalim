@@ -118,7 +118,9 @@ namespace Lalim.EditorTools
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            // Shrink = the smaller of the width and height scales: on 16:9 and wider phones (the game's
+            // only target) that is the height scale, the tutorial's Sirena box size.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Shrink;
 
             // Box 560×210 (quest-textbox.png is 1135×425), button 120 overlapping its top-left corner.
             RectTransform widget = Rect("QuestWidget", root.transform);

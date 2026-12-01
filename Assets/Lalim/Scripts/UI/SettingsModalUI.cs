@@ -13,8 +13,10 @@ namespace Lalim.UI
     /// Settings modal shared by the main menu and the pause menu (one prefab, SettingsModal.prefab).
     ///
     ///  Audio     Music / Voice / SFX / Amb. (slider + switch), 3D Spatial Audio, Headphone Optimization
-    ///  Quality   Smooth · Medium · High · Ultra · Customize; Texture / Mapping / Shadow / Ambient Effect /
-    ///            SFX / Resolution (C·B·A), SSS (OFF·ON), Frame Rate (30·60)
+    ///  Quality   Smooth · Medium · High · Ultra · Customize (starts on the device's recommended preset);
+    ///            Texture / Mapping / Shadow / Ambient Effect / SFX / Post-Processing (C·B·A),
+    ///            Anti-Aliasing (OFF·B·A), Resolution (C·B·A), Depth of Field (OFF·ON),
+    ///            Low Power Mode (OFF·ON), SSS (OFF·ON); Ultimate Quality section (switch)
     ///  Controls  Gyroscope, Right Handed Mode, Auto-Swim/Auto-Forward, Haptic Feedback,
     ///            Camera Speed, Invert Camera
     ///  System    User Agreement, Privacy Policy, App Version; Manage Resource, Quick Cleanup,
@@ -53,9 +55,12 @@ namespace Lalim.UI
 
         [Header("Quality")]
         [SerializeField] private Button[] _presetButtons = new Button[5];
-        [SerializeField] private TierRow[] _tierRows = new TierRow[6];
-        [SerializeField] private Button[] _sssButtons = new Button[2];       // OFF, ON
-        [SerializeField] private Button[] _frameRateButtons = new Button[2]; // 30, 60
+        [SerializeField] private TierRow[] _tierRows = new TierRow[7];
+        [SerializeField] private Button[] _antiAliasingButtons = new Button[3];   // OFF, B, A
+        [SerializeField] private Button[] _depthOfFieldButtons = new Button[2];   // OFF, ON
+        [SerializeField] private Button[] _lowPowerButtons = new Button[2];       // OFF, ON
+        [SerializeField] private Button[] _sssButtons = new Button[2];            // OFF, ON
+        [SerializeField] private PillSwitch _ultimateQuality;
 
         [Header("Controls")]
         [SerializeField] private PillSwitch _gyroscope;
@@ -168,11 +173,16 @@ namespace Lalim.UI
                 Bind(_sssButtons[0], () => Edit(s => { s.sssQuality = false; s.graphicsPreset = GameSettings.CustomizePreset; }));
                 Bind(_sssButtons[1], () => Edit(s => { s.sssQuality = true; s.graphicsPreset = GameSettings.CustomizePreset; }));
             }
-            if (_frameRateButtons.Length > 1)
+            // Every graphics row moves the preset to Customize, like the C·B·A rows (Post-Processing is
+            // one of those); Ultimate is the player's own switch and leaves the preset alone.
+            for (int i = 0; i < _antiAliasingButtons.Length; i++)
             {
-                Bind(_frameRateButtons[0], () => Edit(s => s.highFrameRate = false));
-                Bind(_frameRateButtons[1], () => Edit(s => s.highFrameRate = true));
+                int level = i;
+                Bind(_antiAliasingButtons[i], () => Edit(s => { s.antiAliasing = level; s.graphicsPreset = GameSettings.CustomizePreset; }));
             }
+            BindOffOn(_depthOfFieldButtons, (s, on) => { s.depthOfField = on; s.graphicsPreset = GameSettings.CustomizePreset; });
+            BindOffOn(_lowPowerButtons, (s, on) => { s.lowPowerMode = on; s.graphicsPreset = GameSettings.CustomizePreset; });
+            BindSwitch(_ultimateQuality, on => Edit(s => s.ultimateQuality = on));
 
             // Controls
             BindSwitch(_gyroscope, on =>
@@ -364,11 +374,12 @@ namespace Lalim.UI
         private void OnPerformanceFix()
         {
             Confirm("Performance Fix",
-                    "Switch to Smooth graphics at 30 FPS and free unused memory?\nThis saves your settings.",
+                    "Switch to Smooth graphics with Low Power Mode on and free unused memory?\nThis saves your settings.",
                     ("Apply", Choice.Primary, () =>
                     {
                         _edit.ApplyPreset(0);
-                        _edit.highFrameRate = false;
+                        _edit.lowPowerMode = true;
+                        _edit.ultimateQuality = false;
                         Manager.Save(_edit);
                         StorageTools.QuickCleanup();
                         Refresh();
@@ -383,7 +394,7 @@ namespace Lalim.UI
                     "Put every setting back to its default?\nYou can still Discard before saving.",
                     ("Reset", Choice.Danger, () =>
                     {
-                        _edit = new GameSettings();
+                        _edit = GameSettings.ForThisDevice();
                         Manager.Preview(_edit);
                         Refresh();
                         ShowStatus("Defaults restored — press Save to keep them.");
@@ -448,7 +459,10 @@ namespace Lalim.UI
                 for (int t = 0; t < row.tiers.Length; t++) StyleChoice(row.tiers[t], t == tier);
             }
             if (_sssButtons.Length > 1) { StyleChoice(_sssButtons[0], !s.sssQuality); StyleChoice(_sssButtons[1], s.sssQuality); }
-            if (_frameRateButtons.Length > 1) { StyleChoice(_frameRateButtons[0], !s.highFrameRate); StyleChoice(_frameRateButtons[1], s.highFrameRate); }
+            for (int i = 0; i < _antiAliasingButtons.Length; i++) StyleChoice(_antiAliasingButtons[i], i == s.antiAliasing);
+            StyleOffOn(_depthOfFieldButtons, s.depthOfField);
+            StyleOffOn(_lowPowerButtons, s.lowPowerMode);
+            SetSwitch(_ultimateQuality, s.ultimateQuality);
 
             SetSwitch(_gyroscope, s.gyroscope);
             SetSwitch(_rightHanded, s.rightHandedMode);
@@ -562,6 +576,21 @@ namespace Lalim.UI
         private static void Bind(Button button, UnityEngine.Events.UnityAction action)
         {
             if (button != null) button.onClick.AddListener(action);
+        }
+
+        /// <summary>An OFF · ON pair of choice pills editing one bool.</summary>
+        private void BindOffOn(Button[] buttons, Action<GameSettings, bool> set)
+        {
+            if (buttons == null || buttons.Length < 2) return;
+            Bind(buttons[0], () => Edit(s => set(s, false)));
+            Bind(buttons[1], () => Edit(s => set(s, true)));
+        }
+
+        private void StyleOffOn(Button[] buttons, bool on)
+        {
+            if (buttons == null || buttons.Length < 2) return;
+            StyleChoice(buttons[0], !on);
+            StyleChoice(buttons[1], on);
         }
 
         private void BindSwitch(PillSwitch sw, Action<bool> onToggled)

@@ -145,6 +145,9 @@ namespace Lalim.Core
             _mix = _b.isPlaying ? 0f : 1f;
         }
 
+        /// <summary>Fades the current track to silence (e.g. the end credits handing back to the main menu).</summary>
+        public void Stop() => FadeOut();
+
         private void FadeOut()
         {
             if (!_a.isPlaying) return;

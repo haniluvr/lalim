@@ -15,6 +15,8 @@ namespace Lalim.UI
         public string text;
         public bool isPlayer; // Player box: name top-right; NPC box: name top-left
         public Sprite portrait; // Optional NPC portrait
+        [Tooltip("Narration (e.g. the intro's prologue): no box or name; large white text over a long soft shadow across the lower screen.")]
+        public bool isNarration;
     }
 
     /// <summary>
@@ -75,9 +77,6 @@ namespace Lalim.UI
         [Header("NPC portraits (bottom-left of the box)")]
         [Tooltip("Bust shown for an NPC's lines, matched by speaker name (case-insensitive). A line's own portrait wins.")]
         [SerializeField] private List<SpeakerPortrait> _speakerPortraits = new List<SpeakerPortrait>();
-        [Tooltip("Where the body text starts while a portrait shows, as a fraction of the box width (lines up with the name).")]
-        [SerializeField, Range(0f, 0.5f)] private float _bodyLeftWithPortrait = 0.142f;
-        [SerializeField] private float _bodyInsetWithPortrait = 28f;
 
         [Header("Name box placement (fractions of the box, from the sprites' shaded strip)")]
         [SerializeField] private Vector2 _npcNameMin = new Vector2(0.142f, 0.77f);
@@ -99,6 +98,17 @@ namespace Lalim.UI
         [SerializeField, Min(0f)] private float _nextIndicatorBob = 5f;
         [SerializeField, Min(0.1f)] private float _nextIndicatorBobSpeed = 4f;
 
+        [Header("Narration look (DialogueLine.isNarration)")]
+        [Tooltip("Where the text block sits on screen for narration (anchors of the box).")]
+        [SerializeField] private Vector2 _narrationBoxMin = new Vector2(0.1f, 0.07f);
+        [SerializeField] private Vector2 _narrationBoxMax = new Vector2(0.9f, 0.4f);
+        [SerializeField, Min(10f)] private float _narrationFontSize = 40f;
+        [SerializeField] private Color _narrationTextColor = new Color(0.97f, 0.98f, 1f, 1f);
+        [SerializeField] private Color _narrationIndicatorColor = new Color(1f, 1f, 1f, 0.95f);
+        [Tooltip("Height of the dark shadow band, as a fraction of the screen from the bottom.")]
+        [SerializeField, Range(0.1f, 1f)] private float _narrationShadeHeight = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float _narrationShadeStrength = 0.78f;
+
         [Header("Auto")]
         [SerializeField, Min(0f)] private float _autoDelayBase = 1.2f;
         [SerializeField, Min(0f)] private float _autoDelayPerChar = 0.03f;
@@ -110,6 +120,8 @@ namespace Lalim.UI
         private int _lineIndex;
 
         private string _currentSentence = "";
+        // Letters the reader actually sees: rich-text tags such as <i> (used for Filipino words) don't count.
+        private int _visibleLength;
         private bool _isTyping;
         private float _typedChars;
         private float _autoTimer;
@@ -124,6 +136,16 @@ namespace Lalim.UI
         private Vector2 _pressPosition;
         private bool _pressed;
         private static Sprite s_triangle;
+        private static Sprite s_shade;
+
+        // Narration look: the box's normal layout, cached the first time narration is shown.
+        private Image _narrationShade;
+        private bool _narrationOn;
+        private bool _boxDefaultsCached;
+        private Vector2 _boxAnchorMin, _boxAnchorMax, _boxOffsetMin, _boxOffsetMax;
+        private float _bodyFontSize;
+        private Color _bodyColor;
+        private TextAlignmentOptions _bodyAlignment;
 
         public bool IsOpen => _dialoguePanel != null && _dialoguePanel.activeSelf;
         public bool IsAuto { get; private set; }
@@ -168,6 +190,7 @@ namespace Lalim.UI
 
             SetupBodyScroll();
             SetupNextIndicator();
+            SetupNarrationShade();
 
             if (_dialoguePanel != null) _dialoguePanel.SetActive(false);
             if (_pausedBadge != null) _pausedBadge.SetActive(false);   // legacy "PAUSED" label: never shown
@@ -229,8 +252,8 @@ namespace Lalim.UI
             go.SetActive(false);
         }
 
-        /// <summary>A soft-edged ▼, generated once.</summary>
-        private static Sprite TriangleSprite()
+        /// <summary>A soft-edged ▼, generated once. Shared with the small Sirena box (SirenaCoachUI).</summary>
+        internal static Sprite TriangleSprite()
         {
             if (s_triangle != null) return s_triangle;
             const int w = 64, h = 48;
@@ -263,6 +286,36 @@ namespace Lalim.UI
 
         // ───────────────────────── Public API ─────────────────────────
 
+        /// <summary>
+        /// True between <see cref="BeginSession"/> and <see cref="EndSession"/>. A session keeps one
+        /// conversation going across many StartDialogue calls with gaps in between (the intro
+        /// cutscene): the review keeps every line, Auto / Speed stay as the player set them, and the
+        /// HUD (Review, Auto, Speed, Pause) stays up between lines. The box itself still closes when
+        /// a call's lines run out.
+        /// </summary>
+        public bool InSession { get; private set; }
+
+        public void BeginSession()
+        {
+            if (InSession) return;
+            InSession = true;
+            _history.Clear();
+            ConversationId++;
+            ResetPlaybackDefaults();
+            EventBus.Publish(new DialogueStartedEvent());
+            StateChanged?.Invoke();
+        }
+
+        public void EndSession()
+        {
+            if (!InSession) return;
+            InSession = false;
+            SetReviewOpen(false);
+            SetPaused(false);
+            EventBus.Publish(new DialogueEndedEvent());
+            StateChanged?.Invoke();
+        }
+
         public void StartDialogue(List<DialogueLine> dialogue, Action onComplete = null)
         {
             if (_dialoguePanel == null)
@@ -273,7 +326,7 @@ namespace Lalim.UI
             }
 
             _onDialogueComplete = onComplete;
-            ResetPlaybackDefaults();   // every dialogue starts with auto off at 1×
+            if (!InSession) ResetPlaybackDefaults();   // every dialogue starts with auto off at 1× (a session keeps them)
             _queue.Clear();
             foreach (DialogueLine line in dialogue) _queue.Enqueue(line);
             _lineIndex = 0;
@@ -284,7 +337,7 @@ namespace Lalim.UI
 
             bool wasOpen = _dialoguePanel.activeSelf;
             _dialoguePanel.SetActive(true);
-            if (!wasOpen)
+            if (!wasOpen && !InSession)
             {
                 // A new conversation: the review only ever shows this one.
                 _history.Clear();
@@ -308,8 +361,10 @@ namespace Lalim.UI
             string speaker = ResolveTokens(string.IsNullOrEmpty(line.speakerName) ? (line.isPlayer ? "{player}" : "") : line.speakerName);
 
             ApplyLayout(line.isPlayer);
+            ApplyNarration(line.isNarration);
             if (_nameText != null) _nameText.text = speaker;
-            ApplyPortrait(line.isPlayer ? null : (line.portrait != null ? line.portrait : PortraitFor(speaker)), line.isPlayer ? 1f : PortraitScaleFor(speaker));
+            ApplyPortrait(line.isPlayer || line.isNarration ? null : (line.portrait != null ? line.portrait : PortraitFor(speaker)), line.isPlayer ? 1f : PortraitScaleFor(speaker));
+            AlignBodyToName(!line.isPlayer && !line.isNarration);
 
             _history.Add(new HistoryEntry { Speaker = speaker, Text = _currentSentence, IsPlayer = line.isPlayer });
 
@@ -319,7 +374,11 @@ namespace Lalim.UI
             {
                 _bodyText.text = _currentSentence;
                 _bodyText.maxVisibleCharacters = 0;
+                _bodyText.ForceMeshUpdate();
             }
+            // TMP can't measure while its object is inactive (characterCount stays 0); fall back to the bare text.
+            int measured = _bodyText != null ? _bodyText.textInfo.characterCount : 0;
+            _visibleLength = measured > 0 ? measured : StripTags(_currentSentence).Length;
             if (_bodyScroll != null) { _bodyScroll.StopMovement(); _bodyScroll.verticalNormalizedPosition = 1f; }
             _typedChars = 0f;
             _isTyping = true;
@@ -375,10 +434,25 @@ namespace Lalim.UI
 
         private bool _timeFrozen;
 
-        // Pause and the review log both stop the world; time comes back only when neither is on.
+        /// <summary>True while another modal is over the dialogue (e.g. Settings in the intro cutscene).</summary>
+        public bool IsBlocked { get; private set; }
+
+        /// <summary>
+        /// Freeze the world, typing, auto-advance and taps while another modal is up, without pausing
+        /// audio (so e.g. volume changes in Settings can be heard). Unblock to resume exactly where it was.
+        /// </summary>
+        public void SetBlocked(bool blocked)
+        {
+            if (blocked == IsBlocked) return;
+            IsBlocked = blocked;
+            ApplyFreeze();
+            StateChanged?.Invoke();
+        }
+
+        // Pause, the review log and a blocking modal all stop the world; time comes back only when none is on.
         private void ApplyFreeze()
         {
-            bool frozen = IsPaused || IsReviewOpen;
+            bool frozen = IsPaused || IsReviewOpen || IsBlocked;
             if (frozen == _timeFrozen) return;
             _timeFrozen = frozen;
             if (frozen)
@@ -398,7 +472,7 @@ namespace Lalim.UI
         {
             if (!IsOpen) return;
 
-            bool frozen = IsPaused || IsReviewOpen;
+            bool frozen = IsPaused || IsReviewOpen || IsBlocked;
 
             if (_isTyping && !frozen) TickTyping();
             else if (!_isTyping && IsAuto && !frozen) TickAuto();
@@ -418,20 +492,22 @@ namespace Lalim.UI
         {
             int before = Mathf.FloorToInt(_typedChars);
             _typedChars += Time.unscaledDeltaTime * _charsPerSecond * Speed;
-            int shown = Mathf.Min(Mathf.FloorToInt(_typedChars), _currentSentence.Length);
+            int shown = Mathf.Min(Mathf.FloorToInt(_typedChars), _visibleLength);
             if (_bodyText != null) _bodyText.maxVisibleCharacters = shown;
             KeepTypingInView(shown);
 
             if (_typeSound != null && shown / 3 != before / 3) GameAudio.PlayOneShot(_audioSource, _typeSound, 0.5f);
 
-            if (shown >= _currentSentence.Length) FinishTyping();
+            if (shown >= _visibleLength) FinishTyping();
         }
+
+        private static string StripTags(string text) => System.Text.RegularExpressions.Regex.Replace(text ?? "", "<[^>]*>", "");
 
         private void FinishTyping()
         {
             _isTyping = false;
             _autoTimer = 0f;
-            if (_bodyText != null) _bodyText.maxVisibleCharacters = _currentSentence.Length;
+            if (_bodyText != null) _bodyText.maxVisibleCharacters = _visibleLength;
         }
 
         // A tap = press and release without dragging (a drag scrolls a long line instead), not on a button.
@@ -480,7 +556,7 @@ namespace Lalim.UI
             }
             if (!_nextIndicator.gameObject.activeSelf) _nextIndicator.gameObject.SetActive(true);
             if (!frozen) _nextIndicatorAlpha = Mathf.MoveTowards(_nextIndicatorAlpha, 1f, Time.unscaledDeltaTime / _nextIndicatorFadeSeconds);
-            Color c = _nextIndicatorColor;
+            Color c = _narrationOn ? _narrationIndicatorColor : _nextIndicatorColor;
             c.a *= _nextIndicatorAlpha;
             _nextIndicatorImage.color = c;
             if (!frozen) _nextIndicator.anchoredPosition = new Vector2(0f, Mathf.Sin(Time.unscaledTime * _nextIndicatorBobSpeed) * _nextIndicatorBob);
@@ -489,13 +565,25 @@ namespace Lalim.UI
         private void TickAuto()
         {
             _autoTimer += Time.unscaledDeltaTime;
-            float delay = (_autoDelayBase + _currentSentence.Length * _autoDelayPerChar) / Speed;
+            float delay = (_autoDelayBase + _visibleLength * _autoDelayPerChar) / Speed;
             if (_autoTimer >= delay) DisplayNextSentence();
+        }
+
+        // Busts swapped in at runtime (e.g. Yúmud's once her waters are clean), ahead of the list above.
+        private readonly Dictionary<string, Sprite> _portraitOverrides = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Shows <paramref name="sprite"/> for this speaker's lines from now on; null puts their usual bust back.</summary>
+        public void SetPortraitOverride(string speaker, Sprite sprite)
+        {
+            if (string.IsNullOrEmpty(speaker)) return;
+            if (sprite == null) _portraitOverrides.Remove(speaker);
+            else _portraitOverrides[speaker] = sprite;
         }
 
         public Sprite PortraitFor(string speaker)
         {
             if (string.IsNullOrEmpty(speaker)) return null;
+            if (_portraitOverrides.TryGetValue(speaker, out Sprite swapped)) return swapped;
             foreach (SpeakerPortrait p in _speakerPortraits)
                 if (p.sprite != null && string.Equals(p.speaker, speaker, StringComparison.OrdinalIgnoreCase)) return p.sprite;
             return null;
@@ -516,7 +604,7 @@ namespace Lalim.UI
         private Vector2 _bodyAnchorMin;
         private Vector2 _bodyOffsetMin;
 
-        // The portrait sits left of the name strip, so the body text moves over to line up with the name.
+        // The NPC's bust, bottom-left of the box, left of the name strip.
         private void ApplyPortrait(Sprite portrait, float scale = 1f)
         {
             bool show = portrait != null && _npcPortraitImage != null;
@@ -532,6 +620,16 @@ namespace Lalim.UI
                 rt.localScale = Vector3.one * scale;
                 rt.anchoredPosition = _portraitBasePos - new Vector2(rt.rect.width * (scale - 1f) * (1f - rt.pivot.x), 0f);
             }
+        }
+
+        private readonly Vector3[] _corners = new Vector3[4];
+
+        /// <summary>
+        /// NPC lines: the body text starts exactly where the speaker's name starts (the Name text's left
+        /// edge, wherever the name box is placed). Player and narration lines keep Body's own left edge.
+        /// </summary>
+        private void AlignBodyToName(bool npc)
+        {
             if (_bodyText == null) return;
             RectTransform body = _bodyFrame != null ? _bodyFrame : _bodyText.rectTransform;   // the scroll viewport moves, not the text
             if (!_bodyDefaultsCached)
@@ -540,8 +638,102 @@ namespace Lalim.UI
                 _bodyOffsetMin = body.offsetMin;
                 _bodyDefaultsCached = true;
             }
-            body.anchorMin = show ? new Vector2(Mathf.Max(_bodyAnchorMin.x, _bodyLeftWithPortrait), _bodyAnchorMin.y) : _bodyAnchorMin;
-            body.offsetMin = show ? new Vector2(_bodyInsetWithPortrait, _bodyOffsetMin.y) : _bodyOffsetMin;
+            var parent = body.parent as RectTransform;
+            if (!npc || _nameText == null || parent == null)
+            {
+                body.anchorMin = _bodyAnchorMin;
+                body.offsetMin = _bodyOffsetMin;
+                return;
+            }
+            _nameText.rectTransform.GetWorldCorners(_corners);
+            float nameLeft = parent.InverseTransformPoint(_corners[0]).x + _nameText.margin.x;
+            body.anchorMin = new Vector2(0f, _bodyAnchorMin.y);
+            body.offsetMin = new Vector2(nameLeft - parent.rect.xMin, _bodyOffsetMin.y);
+        }
+
+        // A long, soft dark shadow across the lower screen, behind narration text. Generated once.
+        private void SetupNarrationShade()
+        {
+            if (_dialoguePanel == null) return;
+            var go = new GameObject("NarrationShade", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(_dialoguePanel.transform, false);
+            rt.SetAsFirstSibling();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = new Vector2(1f, _narrationShadeHeight);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            _narrationShade = go.GetComponent<Image>();
+            _narrationShade.sprite = ShadeSprite();
+            _narrationShade.color = new Color(0f, 0.02f, 0.05f, _narrationShadeStrength);
+            _narrationShade.raycastTarget = false;
+            go.SetActive(false);
+        }
+
+        /// <summary>Soft band: darkest a little above the bottom, fading out upward and toward both sides.</summary>
+        private static Sprite ShadeSprite()
+        {
+            if (s_shade != null) return s_shade;
+            const int w = 256, h = 128;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float fy = (y + 0.5f) / h;                                   // 0 bottom … 1 top
+                float vertical = Mathf.Exp(-Mathf.Pow((fy - 0.38f) / 0.3f, 2f)); // soft, centered low
+                for (int x = 0; x < w; x++)
+                {
+                    float fx = (x + 0.5f) / w;
+                    float sides = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(fx, 1f - fx) / 0.22f));
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)(255f * vertical * sides));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            s_shade = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            return s_shade;
+        }
+
+        /// <summary>
+        /// Switches the box between its normal look and narration: no box sprite or name, the text
+        /// block widened over the lower screen in large white text, a soft shadow behind it, white ▼.
+        /// </summary>
+        private void ApplyNarration(bool on)
+        {
+            if (on == _narrationOn) return;
+            RectTransform box = _boxImage != null ? _boxImage.rectTransform : null;
+            if (!_boxDefaultsCached)
+            {
+                if (box != null)
+                {
+                    _boxAnchorMin = box.anchorMin; _boxAnchorMax = box.anchorMax;
+                    _boxOffsetMin = box.offsetMin; _boxOffsetMax = box.offsetMax;
+                }
+                if (_bodyText != null)
+                {
+                    _bodyFontSize = _bodyText.fontSize;
+                    _bodyColor = _bodyText.color;
+                    _bodyAlignment = _bodyText.alignment;
+                }
+                _boxDefaultsCached = true;
+            }
+            _narrationOn = on;
+
+            if (_narrationShade != null) _narrationShade.gameObject.SetActive(on);
+            if (_boxImage != null) _boxImage.enabled = !on;
+            if (_nameBox != null) _nameBox.gameObject.SetActive(!on);
+            if (box != null)
+            {
+                box.anchorMin = on ? _narrationBoxMin : _boxAnchorMin;
+                box.anchorMax = on ? _narrationBoxMax : _boxAnchorMax;
+                box.offsetMin = on ? Vector2.zero : _boxOffsetMin;
+                box.offsetMax = on ? Vector2.zero : _boxOffsetMax;
+            }
+            if (_bodyText != null)
+            {
+                _bodyText.fontSize = on ? _narrationFontSize : _bodyFontSize;
+                _bodyText.color = on ? _narrationTextColor : _bodyColor;
+                _bodyText.alignment = on ? TextAlignmentOptions.TopLeft : _bodyAlignment;
+            }
         }
 
         private void ApplyLayout(bool isPlayer)
@@ -587,7 +779,7 @@ namespace Lalim.UI
             Mechanics.InputManager.Instance?.SetInputEnabled(true);
             Mechanics.DialogueCameraPanner.Instance?.EndDialogueSequence();
 
-            EventBus.Publish(new DialogueEndedEvent());
+            if (!InSession) EventBus.Publish(new DialogueEndedEvent());   // a session ends with EndSession
             StateChanged?.Invoke();
 
             // Clear before invoking: the callback may start the next dialogue.

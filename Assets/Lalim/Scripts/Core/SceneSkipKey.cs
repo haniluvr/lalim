@@ -12,6 +12,9 @@ namespace Lalim.Core
     /// </summary>
     public class SceneSkipKey : MonoBehaviour
     {
+        /// <summary>Raised just before the skip loads the next scene.</summary>
+        public static event System.Action Skipping;
+
         [SerializeField] private string _nextScene = GameConstants.Scenes.TELEPORT;
         [SerializeField] private bool _showLoadingScreen = true;
 #if ENABLE_INPUT_SYSTEM
@@ -26,6 +29,7 @@ namespace Lalim.Core
             if (_skipping || !Pressed() || IsTyping()) return;
             _skipping = true;
             Debug.Log($"[SceneSkipKey] Skipping to {_nextScene}.");
+            Skipping?.Invoke();   // e.g. the tutorial marks itself done
             SceneLoader.Ensure().LoadScene(_nextScene, _showLoadingScreen);
         }
 

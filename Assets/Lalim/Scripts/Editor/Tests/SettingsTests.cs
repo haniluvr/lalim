@@ -66,8 +66,9 @@ namespace Lalim.Tests
         [Test]
         public void JsonRoundTripKeepsEverything()
         {
-            var a = new GameSettings { music = 3, ambientMuted = true, graphicsPreset = 3, highFrameRate = false, invertCameraY = true,
-                                       haptics = false, spatialAudio = false, gyroscope = true, rightHandedMode = false, textureQuality = 0, sssQuality = true };
+            var a = new GameSettings { music = 3, ambientMuted = true, graphicsPreset = 3, lowPowerMode = true, invertCameraY = true,
+                                       haptics = false, spatialAudio = false, gyroscope = true, rightHandedMode = false, textureQuality = 0, sssQuality = true,
+                                       postProcessingQuality = 0, antiAliasing = 2, depthOfField = true, ultimateQuality = true };
             var b = JsonUtility.FromJson<GameSettings>(JsonUtility.ToJson(a));
             Assert.IsTrue(a.SameAs(b));
         }
@@ -96,6 +97,57 @@ namespace Lalim.Tests
             Assert.Greater(ultra, smooth);
             Assert.AreEqual(3, s.graphicsPreset);
             Assert.IsTrue(s.sssQuality);
+        }
+
+        // The preset table agreed for the Quality tab. Columns: Texture, Mapping, Shadow, Ambient, SFX,
+        // Post-Processing, Resolution (0 C, 1 B, 2 A), then Anti-Aliasing (0 OFF, 1 B, 2 A),
+        // Depth of Field, Low Power Mode, SSS.
+        [TestCase(0, new[] { 0, 0, 0, 0, 0, 0, 0 }, 0, false, true, false)]  // Smooth
+        [TestCase(1, new[] { 1, 1, 1, 0, 0, 0, 0 }, 1, false, true, false)]  // Medium
+        [TestCase(2, new[] { 2, 2, 2, 1, 1, 1, 1 }, 2, false, true, true)]   // High
+        [TestCase(3, new[] { 2, 2, 2, 2, 2, 2, 2 }, 2, true, false, true)]   // Ultra
+        public void PresetsMatchTheAgreedTable(int preset, int[] tiers, int aa, bool dof, bool lowPower, bool sss)
+        {
+            var s = new GameSettings();
+            s.ApplyPreset(preset);
+            QualityRow[] order = { QualityRow.Texture, QualityRow.Mapping, QualityRow.Shadow, QualityRow.Ambient,
+                                   QualityRow.Sfx, QualityRow.PostProcessing, QualityRow.Resolution };
+            for (int i = 0; i < order.Length; i++) Assert.AreEqual(tiers[i], s.GetTier(order[i]), order[i].ToString());
+            Assert.AreEqual(aa, s.antiAliasing, "Anti-Aliasing");
+            Assert.AreEqual(dof, s.depthOfField, "Depth of Field");
+            Assert.AreEqual(lowPower, s.lowPowerMode, "Low Power Mode");
+            Assert.AreEqual(sss, s.sssQuality, "SSS");
+        }
+
+        [Test]
+        public void OldThirtyFpsSettingBecomesLowPowerMode()
+        {
+            var s = JsonUtility.FromJson<GameSettings>("{\"highFrameRate\":false}");
+            s.Sanitize();
+            Assert.IsTrue(s.lowPowerMode);
+            Assert.AreEqual(30, s.TargetFrameRate);
+        }
+
+        [Test]
+        public void UltimateUsesUltraLevelAndFourTimesMsaa()
+        {
+            var s = new GameSettings();
+            s.ApplyPreset(0);
+            s.ultimateQuality = true;
+            Assert.AreEqual(3, s.EffectivePreset);
+            Assert.AreEqual(4, s.MsaaSamples);
+        }
+
+        [Test]
+        public void DeviceRecommendationFollowsMemory()
+        {
+            Assert.AreEqual(DeviceProfile.Smooth, DeviceProfile.Recommend(true, false, 3 * 1024, 8, 0));
+            Assert.AreEqual(DeviceProfile.Medium, DeviceProfile.Recommend(true, false, 4 * 1024, 8, 0));
+            Assert.AreEqual(DeviceProfile.High, DeviceProfile.Recommend(true, false, 6 * 1024, 8, 0));
+            Assert.AreEqual(DeviceProfile.Ultra, DeviceProfile.Recommend(true, false, 12 * 1024, 8, 0));
+            Assert.AreEqual(DeviceProfile.High, DeviceProfile.Recommend(true, true, 4 * 1024, 6, 0));   // iPhone, 4 GB
+            Assert.AreEqual(DeviceProfile.Smooth, DeviceProfile.Recommend(true, false, 4 * 1024, 4, 0)); // old quad-core
+            Assert.AreEqual(DeviceProfile.Ultra, DeviceProfile.Recommend(false, false, 16 * 1024, 8, 8192));
         }
 
         [Test]

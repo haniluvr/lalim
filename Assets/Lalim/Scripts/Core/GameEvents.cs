@@ -86,7 +86,19 @@ namespace Lalim.Core
         FishGathering,          // Caluya: call scattered herds with the Radiant Conch, avoid predators
         SelectiveCatching,      // Ajuy: net targets, spare protected species
         SchoolRelocation,       // Padre Burgos: bring the schools to sanctuaries while Bakunawa hunts
-        MoonRitual              // Padre Burgos: step on the moon-phase circles in order to appease Bakunawa
+        MoonRitual,             // Padre Burgos: step on the moon-phase circles in order to appease Bakunawa
+
+        // Level 3 (Mindanao) — appended for the same reason
+        OutfallTracker,         // Laguindingan: follow the toxic trail to its outfalls and plant filter beds
+        SiltWake,               // Laguindingan: dash the old silt clouds into settling pits, clear of living coral
+        TidegateSteering,       // City of Mati: turn the stone tide-gates to route the tide into the clogged hole
+        BlinkRun,               // City of Mati: swim blind to the tide-markers by Tambanokano's lightning blinks
+        QuietDive,              // Hinatuan: plant survey stakes across Yúmud's pool floor without stirring the silt
+        SpringUnblocker,        // Hinatuan: clear the rubble off the buried spring vents (shove, loosen, tow)
+        LightTheTubod,          // Laguindingan: set the six glyph tiles on their stones, then bend the sunlight round the circle
+        RiverMouthRun,          // Laguindingan: ride the woken river through the geysers and break the junk dams
+        SunkenGongs,            // Hinatuan: find the six lost gongs and hang them on the Oracle's chains while Tambanokano walks
+        TheEclipse              // Hinatuan: ring the gong Tambanokano faces as he climbs for the full Moon, until he sinks home
     }
 
     /// <summary>Camera perspective a challenge runs in. FirstPerson is the default (value 0).</summary>

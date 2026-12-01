@@ -81,10 +81,15 @@ namespace Lalim.UI
 
         protected virtual void Update()
         {
+            // A HUD part the tutorial hasn't shown yet: faded out and not tappable.
+            float part = HudPartVisibility.FactorOf(gameObject);
+            bool tappable = HudPartVisibility.IsShown(gameObject);
+            if (_canvasGroup.blocksRaycasts != tappable) _canvasGroup.blocksRaycasts = tappable;
+
             AbilityBase ability = Target;
             if (ability == null)
             {
-                _canvasGroup.alpha = _dimmedAlpha;
+                _canvasGroup.alpha = _dimmedAlpha * part;
                 return;
             }
 
@@ -94,7 +99,7 @@ namespace Lalim.UI
                        || context == AbilityBlockReason.NotMounted;
             bool dimmed = locked || context == AbilityBlockReason.AtFullHealth;
 
-            _canvasGroup.alpha = dimmed && !ability.IsActive ? _dimmedAlpha : 1f;
+            _canvasGroup.alpha = (dimmed && !ability.IsActive ? _dimmedAlpha : 1f) * part;
             if (_lockIcon != null) _lockIcon.SetActive(locked && !ability.IsActive);
 
             if (_cooldownOverlay != null) _cooldownOverlay.fillAmount = ability.CooldownNormalized;

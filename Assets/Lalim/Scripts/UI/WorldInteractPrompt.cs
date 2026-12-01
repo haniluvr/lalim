@@ -9,10 +9,11 @@ using InputSystemPointer = UnityEngine.InputSystem;
 namespace Lalim.UI
 {
     /// <summary>
-    /// The floating 3D interaction prompt: the chat or interact icon with its verb ("Talk",
+    /// The floating interaction prompt: the chat or interact icon with its verb ("Talk",
     /// "Interact", "Pickup") centred underneath, hovering beside whatever the player is targeting.
-    /// It always faces the camera square-on, whatever angle the diver or camera is at, and draws
-    /// over scenery so a statue never hides its own prompt.
+    /// It follows a point in the world but is drawn on a screen overlay canvas, after the post
+    /// grade, so the murky underwater colour grade and fog never wash it out (it reads like the
+    /// HUD buttons) and a statue never hides its own prompt. It shrinks part-way with distance.
     ///
     /// Tapping (or clicking) the icon interacts, same as the E key. Hidden whenever the game HUD
     /// is (dialogue, menus, full-screen minigames).
@@ -34,8 +35,8 @@ namespace Lalim.UI
                  "it scales part-way so it stays readable without looking glued to the screen.")]
         [SerializeField, Min(0.5f)] private float _referenceDistance = 6f;
         [SerializeField, Range(0f, 1f)] private float _keepScreenSize = 0.7f;
-        [Tooltip("HDR brightness so the prompt still reads through the murky polluted-water grade.")]
-        [SerializeField, Min(1f)] private float _glow = 1.6f;
+        [Tooltip("Smallest and largest icon height on screen, in reference pixels (1080 tall).")]
+        [SerializeField] private Vector2 _screenIconRange = new Vector2(96f, 190f);
 
         [Header("Placement")]
         [Tooltip("Gap between the top of a small target and the bottom of the label.")]
@@ -51,11 +52,13 @@ namespace Lalim.UI
         [SerializeField, Min(0f)] private float _tapSlopPixels = 30f;
         [SerializeField, Min(0f)] private float _tapMaxSeconds = 0.6f;
 
-        // Canvas units: 1 unit = _iconHeight / IconUnits metres.
+        // Reference pixels (the overlay canvas is 1080 tall).
         private const float IconUnits = 150f;
+        private const float ReferenceHeight = 1080f;
         private const float LabelUnits = 56f;
 
-        private RectTransform _root;
+        private RectTransform _root, _canvasRect;
+        private GameObject _canvasGo;
         private CanvasGroup _group;
         private Image _icon;
         private TextMeshProUGUI _label;
@@ -95,12 +98,22 @@ namespace Lalim.UI
             Instance = this;
         }
 
-        private void OnEnable() => PlayerController.RegisterHudPrompt(true);
-        private void OnDisable() => PlayerController.RegisterHudPrompt(false);
+        private void OnEnable()
+        {
+            PlayerController.RegisterHudPrompt(true);
+            if (_canvasGo != null) _canvasGo.SetActive(true);
+        }
+
+        private void OnDisable()
+        {
+            PlayerController.RegisterHudPrompt(false);
+            if (_canvasGo != null) _canvasGo.SetActive(false);
+        }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (_canvasGo != null) Destroy(_canvasGo);
         }
 
         // ───────────────────────── Label ─────────────────────────
@@ -151,16 +164,26 @@ namespace Lalim.UI
         {
             if (_root != null) return;
 
-            var canvasGo = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
-            canvasGo.transform.SetParent(transform, false);
-            _root = (RectTransform)canvasGo.transform;
+            // The canvas lives on its own object: this object's transform is the (smoothed) world anchor.
+            var canvasGo = new GameObject("[WorldInteractPrompt Canvas]", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            _canvasGo = canvasGo;   // a root of its own (an overlay canvas sizes itself to the screen)
+            if (gameObject.scene.IsValid()) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(canvasGo, gameObject.scene);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;   // under the HUD (100): a joystick or ability button stays on top
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, ReferenceHeight);
+            scaler.matchWidthOrHeight = 1f;
+            _canvasRect = (RectTransform)canvasGo.transform;
+
+            var rootGo = new GameObject("Prompt", typeof(RectTransform), typeof(CanvasGroup));
+            rootGo.transform.SetParent(canvasGo.transform, false);
+            _root = (RectTransform)rootGo.transform;
+            _root.anchorMin = _root.anchorMax = new Vector2(0.5f, 0.5f);
             _root.sizeDelta = new Vector2(420f, IconUnits + LabelUnits + 10f);
             _root.pivot = new Vector2(0.5f, 0f);   // bottom of the label sits on the anchor
-
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 500;
-            _group = canvasGo.GetComponent<CanvasGroup>();
+            _group = rootGo.GetComponent<CanvasGroup>();
             _group.interactable = false;
             _group.blocksRaycasts = false;   // taps are hit-tested by hand (see HandleTaps)
 
@@ -176,7 +199,6 @@ namespace Lalim.UI
             _icon.preserveAspect = true;
             _icon.raycastTarget = false;
             _icon.sprite = _interactSprite;
-            _icon.material = IconMaterial();
 
             // Verb centred underneath.
             var labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -199,31 +221,16 @@ namespace Lalim.UI
             _label.raycastTarget = false;
             _label.textWrappingMode = TextWrappingModes.NoWrap;
             _label.fontMaterial = TextMaterial(_label.fontSharedMaterial);
+            _label.outlineWidth = 0.22f;
+            _label.outlineColor = new Color32(0, 20, 40, 230);
 
             SetAlpha(0f);
         }
 
-        // World-space canvases depth-test against the scene, so the prompt would slip behind the
-        // diver or a statue. Both materials skip the depth test. The templates live in Resources
-        // so their shaders ship in builds.
-        private Material IconMaterial()
+        // A dark outline so the verb reads over bright water as well as dark rock.
+        private static Material TextMaterial(Material fontMaterial)
         {
-            var template = Resources.Load<Material>("WorldPrompt/WorldPromptIcon");
-            Shader shader = template != null ? template.shader : Shader.Find("Lalim/UI/AlwaysOnTop");
-            var m = new Material(shader != null ? shader : Shader.Find("UI/Default")) { name = "WorldPromptIcon (Instance)" };
-            m.SetColor("_Color", new Color(_glow, _glow, _glow, 1f));
-            return m;
-        }
-
-        private Material TextMaterial(Material fontMaterial)
-        {
-            var template = Resources.Load<Material>("WorldPrompt/WorldPromptText");
-            Shader shader = template != null ? template.shader : Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
             var m = new Material(fontMaterial) { name = "WorldPromptText (Instance)" };
-            if (shader != null) m.shader = shader;
-            m.SetColor(ShaderUtilities.ID_FaceColor, new Color(_glow, _glow, _glow, 1f));
-            m.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(0, 20, 40, 230));
-            m.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
             m.EnableKeyword(ShaderUtilities.Keyword_Outline);
             return m;
         }
@@ -270,14 +277,23 @@ namespace Lalim.UI
             transform.position = _placed ? Vector3.Lerp(transform.position, pos, 1f - Mathf.Exp(-_followSharpness * Lalim.Core.PauseClock.DeltaTime)) : pos;
             _placed = true;
 
-            // Face the camera square-on: same orientation as the camera, so it never skews.
-            transform.rotation = cam.transform.rotation;
+            // On screen over the anchor; hidden while the anchor is behind the camera.
+            Vector3 sp = cam.WorldToScreenPoint(transform.position);
+            bool inFront = sp.z > 0.1f;
+            _root.gameObject.SetActive(inFront);
+            if (!inFront) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, sp, null, out Vector2 local);
+            _root.anchoredPosition = local;
 
-            float distance = Vector3.Distance(cam.transform.position, transform.position);
-            float distanceScale = Mathf.Lerp(1f, distance / _referenceDistance, _keepScreenSize);
+            // Its size follows the world (an icon _iconHeight tall at the reference distance, shrinking
+            // part-way when farther), kept between readable limits on screen.
+            float distance = sp.z;
+            float distanceScale = Mathf.Clamp(Mathf.Lerp(1f, distance / _referenceDistance, _keepScreenSize), 0.45f, 2.5f);
+            float halfFov = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float iconPixels = _iconHeight * distanceScale * ReferenceHeight / (2f * Mathf.Max(0.1f, distance) * halfFov);
+            iconPixels = Mathf.Clamp(iconPixels, _screenIconRange.x, _screenIconRange.y);
             _pop = Mathf.MoveTowards(_pop, 1f, Lalim.Core.PauseClock.DeltaTime * 4f);
-            float metresPerUnit = _iconHeight / IconUnits * Mathf.Clamp(distanceScale, 0.45f, 2.5f) * EaseOutBack(_pop);
-            transform.localScale = Vector3.one * metresPerUnit;
+            _root.localScale = Vector3.one * (iconPixels / IconUnits * EaseOutBack(_pop));
 
             if (want) HandleTaps(cam);
         }
@@ -363,17 +379,17 @@ namespace Lalim.UI
         }
 
         // The whole prompt (icon + label) is the hit area, padded a little for fingers.
+        // (On an overlay canvas the corners are already in screen pixels.)
         private bool HitsIcon(Vector2 screen, Camera cam)
         {
+            if (!_root.gameObject.activeInHierarchy) return false;
             var corners = new Vector3[4];
             _root.GetWorldCorners(corners);
             Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
             foreach (Vector3 w in corners)
             {
-                Vector3 s = cam.WorldToScreenPoint(w);
-                if (s.z <= 0f) return false;
-                min = Vector2.Min(min, s);
-                max = Vector2.Max(max, s);
+                min = Vector2.Min(min, w);
+                max = Vector2.Max(max, w);
             }
             float pad = Screen.dpi > 0f ? Screen.dpi * 0.08f : 12f;
             return screen.x >= min.x - pad && screen.x <= max.x + pad && screen.y >= min.y - pad && screen.y <= max.y + pad;

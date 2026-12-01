@@ -27,6 +27,9 @@ EditorBuildSettings:
     path: Assets/Lalim/Scenes/Tutorial/01_Tutorial.unity
     guid: 7c5581e61f856884d8919bd4c26bdb42
   - enabled: 1
+    path: Assets/Lalim/Scenes/Others/Maguayan/Maguayan.unity
+    guid: ab903ff292f114c44b3d0235b1e80f1a
+  - enabled: 1
     path: Assets/Lalim/Scenes/Others/TeleportScene/TeleportScene.unity
     guid: 0b0cb9794f80643ada422f4d8c3a9a23
   - enabled: 1
@@ -38,6 +41,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Lalim/Scenes/Levels/03_Mindanao/04_Mindanao.unity
     guid: 96df88f54c17ef6449c2e08b631fe561
+  - enabled: 1
+    path: Assets/Lalim/Scenes/Others/Waterline/Waterline.unity
+    guid: a073146418e2e4617b11c3ac9e147afe
+  - enabled: 1
+    path: Assets/Lalim/Scenes/Others/Credits/Credits.unity
+    guid: b1ac21526cf2b4d7fbbfac6afbfe4b88
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f,
       type: 2}

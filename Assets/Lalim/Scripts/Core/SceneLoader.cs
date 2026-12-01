@@ -99,6 +99,7 @@ namespace Lalim.Core
         /// <summary>The scenes you play in: the tutorial, the teleport hub and the region levels.</summary>
         public static bool IsGameScene(string sceneName) =>
             sceneName == GameConstants.Scenes.TUTORIAL ||
+            sceneName == GameConstants.Scenes.MAGUAYAN ||
             sceneName == GameConstants.Scenes.TELEPORT ||
             GameConstants.Scenes.GetRegionForScene(sceneName).HasValue;
 

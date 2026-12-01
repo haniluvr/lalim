@@ -7,6 +7,8 @@ namespace Lalim.UI
     /// <summary>
     /// Animates the "LALIM" title: letters sit on a semi arc, fade in one after another like
     /// bubbles drifting up, then keep floating gently. Driven by UnderwaterMenuDirector.Tick(t).
+    /// With a logo image set (the main menu: the water-drop LALIM logo) the logo rises and fades in over the same
+    /// time instead, then floats the same way, and the letters stay hidden.
     /// </summary>
     public class LalimTitleAnimator : MonoBehaviour
     {
@@ -19,6 +21,11 @@ namespace Lalim.UI
         [SerializeField] float _floatAmplitude = 9f;
         [SerializeField] float _floatSpeed = 0.9f;
         [SerializeField] float _driftX = 3f;
+
+        [Header("Logo image (replaces the letters when set)")]
+        [SerializeField] Image _logo;
+        Vector2 _logoBase;
+        bool _logoInit;
 
         Vector2[] _base;
         TMP_Text[] _text;
@@ -65,6 +72,7 @@ namespace Lalim.UI
         /// <summary>t = seconds since the title started. Negative = not shown yet.</summary>
         public void Tick(float t)
         {
+            if (_logo != null) { TickLogo(t); return; }
             Init();
             if (!_init) return;
             for (int i = 0; i < _letters.Length; i++)
@@ -90,6 +98,22 @@ namespace Lalim.UI
                     Color c = _mat[i].GetColor("_OutlineColor"); c.a = e * _rimAlpha * shimmer; _mat[i].SetColor("_OutlineColor", c);
                 }
             }
+        }
+
+        // The logo: rises a little and fades into view over the letters' whole entrance, then bobs and drifts gently.
+        void TickLogo(float t)
+        {
+            RectTransform r = _logo.rectTransform;
+            if (!_logoInit) { _logoBase = r.anchoredPosition; _logoInit = true; }
+            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, TotalDuration));
+            float e = k * k * (3f - 2f * k);
+            float ph = Time.unscaledTime * _floatSpeed;
+            Vector2 p = _logoBase;
+            p.y += (1f - e) * -_riseDistance + Mathf.Sin(ph) * _floatAmplitude * e;
+            p.x += Mathf.Sin(ph * 0.7f + 1.1f) * _driftX * e;
+            r.anchoredPosition = p;
+            r.localScale = Vector3.one * (0.92f + 0.08f * e);
+            Color c = _logo.color; c.a = e; _logo.color = c;
         }
     }
 }

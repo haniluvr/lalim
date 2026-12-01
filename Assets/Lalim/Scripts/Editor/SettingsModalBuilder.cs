@@ -207,43 +207,65 @@ namespace Lalim.Editor
                     ChoicePill(c, "Preset_" + GameSettings.GraphicsPresetNames[i], GameSettings.GraphicsPresetNames[i], presetX[i], py, presetW[i]);
             y += RowH + 6f;
 
-            string[] rowNames = { "Texture Quality", "Mapping Quality", "Shadow Quality", "Ambient Effect", "SFX Quality", "Resolution" };
-            string[] notes =
+            // C·B·A rows in the order the tab shows them (QualityRow values stay stable for saves).
+            (QualityRow row, string name, string note)[] tierRowSpecs =
             {
-                null,
-                "*Sharper surfaces at an angle and more model detail",
-                null,
-                "*Glow, colour, caustics and god rays",
-                "*How many sound effects can play at once",
-                null,
+                (QualityRow.Texture, "Texture Quality", null),
+                (QualityRow.Mapping, "Mapping Quality", "*Sharper surfaces at an angle and more model detail"),
+                (QualityRow.Shadow, "Shadow Quality", null),
+                (QualityRow.Ambient, "Ambient Effect", "*Caustics and god rays"),
+                (QualityRow.Sfx, "SFX Quality", "*How many sound effects can play at once"),
+                (QualityRow.PostProcessing, "Post-Processing", "*How smooth the glow is; colour grading stays on"),
+                (QualityRow.Resolution, "Resolution", null),
             };
             var tierRows = so.FindProperty("_tierRows");
-            tierRows.arraySize = rowNames.Length;
+            tierRows.arraySize = tierRowSpecs.Length;
             float[] cols = { ColC, ColB, ColA };
-            for (int r = 0; r < rowNames.Length; r++)
+            for (int r = 0; r < tierRowSpecs.Length; r++)
             {
-                float cy = Row(c, rowNames[r], notes[r], ref y);
+                var spec = tierRowSpecs[r];
+                float cy = Row(c, spec.name, spec.note, ref y);
                 SerializedProperty row = tierRows.GetArrayElementAtIndex(r);
-                row.FindPropertyRelative("row").enumValueIndex = r;
+                row.FindPropertyRelative("row").enumValueIndex = (int)spec.row;
                 SerializedProperty tiers = row.FindPropertyRelative("tiers");
                 tiers.arraySize = 3;
                 for (int t = 0; t < 3; t++)
                     tiers.GetArrayElementAtIndex(t).objectReferenceValue =
-                        ChoicePill(c, $"{rowNames[r].Replace(" ", "")}_{GameSettings.TierNames[t]}", GameSettings.TierNames[t], cols[t], cy, 96f);
+                        ChoicePill(c, $"{spec.name.Replace(" ", "").Replace("-", "")}_{GameSettings.TierNames[t]}", GameSettings.TierNames[t], cols[t], cy, 96f);
+
+                if (spec.row == QualityRow.PostProcessing)
+                {
+                    float ay = Row(c, "Anti-Aliasing", "*Smooths jagged edges; A is the sharpest and costs the most", ref y);
+                    var aa = so.FindProperty("_antiAliasingButtons");
+                    aa.arraySize = GameSettings.AntiAliasingNames.Length;
+                    for (int t = 0; t < aa.arraySize; t++)
+                        aa.GetArrayElementAtIndex(t).objectReferenceValue =
+                            ChoicePill(c, "AntiAliasing_" + (t == 0 ? "Off" : GameSettings.AntiAliasingNames[t]), GameSettings.AntiAliasingNames[t], cols[t], ay, 96f);
+                }
+                else if (spec.row == QualityRow.Resolution)
+                {
+                    OffOnRow(c, so, "_depthOfFieldButtons", "Depth of Field", "DepthOfField", "*Softly blurs the far distance", ref y);
+                    OffOnRow(c, so, "_lowPowerButtons", "Low Power Mode", "LowPower", "*Caps the game at 30 FPS to save battery and heat", ref y);
+                }
             }
 
-            float sy = Row(c, "SSS Quality", "*Subsurface scattering — for future character shaders", ref y);
-            var sss = so.FindProperty("_sssButtons");
-            sss.arraySize = 2;
-            sss.GetArrayElementAtIndex(0).objectReferenceValue = ChoicePill(c, "SSS_Off", "OFF", ColC, sy, 96f);
-            sss.GetArrayElementAtIndex(1).objectReferenceValue = ChoicePill(c, "SSS_On", "ON", ColB, sy, 96f);
+            OffOnRow(c, so, "_sssButtons", "SSS Quality", "SSS", "*Subsurface scattering — for future character shaders", ref y);
 
-            float fy = Row(c, "Frame Rate", "*30 saves battery and keeps the phone cooler", ref y);
-            var fps = so.FindProperty("_frameRateButtons");
-            fps.arraySize = 2;
-            fps.GetArrayElementAtIndex(0).objectReferenceValue = ChoicePill(c, "Fps_30", "30", ColB, fy, 96f);
-            fps.GetArrayElementAtIndex(1).objectReferenceValue = ChoicePill(c, "Fps_60", "60", ColA, fy, 96f);
+            y += 14f;
+            Header(c, "Ultimate Quality", ref y);
+            SwitchRow(c, so, "_ultimateQuality", "Ultimate Picture Quality",
+                      "*Max detail at full resolution; may overheat or crash weaker phones", ref y);
             Finish(c, y);
+        }
+
+        /// <summary>A label row with OFF · ON pills (C and B columns, as SSS Quality has always used).</summary>
+        private static void OffOnRow(RectTransform c, SerializedObject so, string field, string label, string pillName, string note, ref float y)
+        {
+            float cy = Row(c, label, note, ref y);
+            var pills = so.FindProperty(field);
+            pills.arraySize = 2;
+            pills.GetArrayElementAtIndex(0).objectReferenceValue = ChoicePill(c, pillName + "_Off", "OFF", ColC, cy, 96f);
+            pills.GetArrayElementAtIndex(1).objectReferenceValue = ChoicePill(c, pillName + "_On", "ON", ColB, cy, 96f);
         }
 
         // ── Controls ───────────────────────────────

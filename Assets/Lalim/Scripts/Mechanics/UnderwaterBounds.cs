@@ -24,6 +24,10 @@ namespace Lalim.Mechanics
         [Tooltip("If true, restricts the player to a giant invisible Sphere instead of a Box!")]
         [SerializeField] private bool _useSphericalBounds = false;
 
+        [Tooltip("If true, restricts the player to an upright cylinder (radius = half of Size.x, from the bottom to the top of Size.y): the Waterline's round reef.")]
+        [SerializeField] private bool _useCylinderBounds = false;
+        [SerializeField, Min(8)] private int _cylinderSegments = 32;
+
         [Header("Collision Barriers")]
         [Tooltip("Automatically generate physical BoxColliders at the perimeter and surface")]
         [SerializeField] private bool _generateColliders = true;
@@ -120,6 +124,19 @@ namespace Lalim.Mechanics
         // ─────────────────────────────────────────────
 
         /// <summary>
+        /// Moves the box to a new centre and size at runtime (the Realm of Maguayan opening up on later
+        /// visits) and rebuilds the barrier walls to match.
+        /// </summary>
+        public bool IsCylinder => _useCylinderBounds;
+
+        public void Resize(Vector3 center, Vector3 size)
+        {
+            _boundsCenter = center;
+            _boundsSize = size;
+            if (_generateColliders) EnsureColliders();
+        }
+
+        /// <summary>
         /// Creates or updates 5 solid physical BoxColliders:
         /// Ceiling (Water surface), North, South, East, West walls.
         /// </summary>
@@ -167,6 +184,28 @@ namespace Lalim.Mechanics
             float t = _barrierThickness;
             float halfT = t * 0.5f;
 
+            if (_useCylinderBounds)
+            {
+                // A ring of wall segments round the circle, plus the ceiling and the floor.
+                foreach (string straight in new[] { "North_Wall_Barrier", "South_Wall_Barrier", "East_Wall_Barrier", "West_Wall_Barrier" })
+                {
+                    Transform w = container.Find(straight);
+                    if (w != null) w.gameObject.SetActive(false);
+                }
+                float r = size.x * 0.5f + halfT;
+                float segment = 2f * Mathf.PI * (r + halfT) / _cylinderSegments * 1.08f;
+                for (int i = 0; i < _cylinderSegments; i++)
+                {
+                    float a = i * Mathf.PI * 2f / _cylinderSegments;
+                    var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                    CreateOrUpdateBox(container, "Ring_Barrier_" + i, new Vector3(center.x, center.y, center.z) + dir * r,
+                        new Vector3(segment, size.y + t * 2, t), Quaternion.LookRotation(dir));
+                }
+                CreateOrUpdateBox(container, "Ceiling_Barrier", new Vector3(center.x, max.y + halfT, center.z), new Vector3(size.x + t * 2, t, size.x + t * 2));
+                CreateOrUpdateBox(container, "Floor_Barrier", new Vector3(center.x, min.y - halfT, center.z), new Vector3(size.x + t * 2, t, size.x + t * 2));
+                return;
+            }
+
             // Ceiling (Water Surface barrier at Max.y)
             CreateOrUpdateBox(container, "Ceiling_Barrier",
                 new Vector3(center.x, max.y + halfT, center.z),
@@ -198,7 +237,10 @@ namespace Lalim.Mechanics
                 new Vector3(size.x + t * 2, t, size.z + t * 2));
         }
 
-        private void CreateOrUpdateBox(Transform parent, string name, Vector3 localPos, Vector3 boxSize)
+        private void CreateOrUpdateBox(Transform parent, string name, Vector3 localPos, Vector3 boxSize) =>
+            CreateOrUpdateBox(parent, name, localPos, boxSize, Quaternion.identity);
+
+        private void CreateOrUpdateBox(Transform parent, string name, Vector3 localPos, Vector3 boxSize, Quaternion localRot)
         {
             Transform child = parent.Find(name);
             GameObject go;
@@ -214,7 +256,7 @@ namespace Lalim.Mechanics
             }
 
             go.transform.localPosition = localPos;
-            go.transform.localRotation = Quaternion.identity;
+            go.transform.localRotation = localRot;
             go.transform.localScale = boxSize; // Scale the visual mesh to the wall size
 
             BoxCollider col = go.GetComponent<BoxCollider>();
@@ -346,6 +388,19 @@ namespace Lalim.Mechanics
 
             Vector3 push = Vector3.zero;
 
+            if (_useCylinderBounds)
+            {
+                float radius = _boundsSize.x * 0.5f;
+                Vector3 flat = position - Center; flat.y = 0f;
+                float toRim = radius - flat.magnitude;
+                if (toRim < _currentMargin && toRim >= 0f && flat.sqrMagnitude > 0.0001f)
+                    push = -flat.normalized * ((1f - toRim / _currentMargin) * _currentPushForce);
+                float toTop = Max.y - position.y, toFloor = position.y - Min.y;
+                if (toTop < _currentMargin && toTop >= 0f) push.y -= (1f - toTop / _currentMargin) * _currentPushForce * 0.5f;
+                else if (toFloor < _currentMargin && toFloor >= 0f) push.y += (1f - toFloor / _currentMargin) * _currentPushForce * 0.5f;
+                return push;
+            }
+
             if (_useSphericalBounds)
             {
                 float radius = _boundsSize.x * 0.5f;
@@ -414,6 +469,15 @@ namespace Lalim.Mechanics
         public Vector3 ClampPosition(Vector3 position, float radius = 0.5f)
         {
             if (!_clampPlayerPosition) return position;
+
+            if (_useCylinderBounds)
+            {
+                float maxRadius = _boundsSize.x * 0.5f - radius;
+                Vector3 c = Center;
+                Vector3 flat = new Vector3(position.x - c.x, 0f, position.z - c.z);
+                if (flat.magnitude > maxRadius) flat = flat.normalized * maxRadius;
+                return new Vector3(c.x + flat.x, Mathf.Clamp(position.y, Min.y + radius, Max.y - radius), c.z + flat.z);
+            }
 
             if (_useSphericalBounds)
             {

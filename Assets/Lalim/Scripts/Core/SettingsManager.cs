@@ -10,10 +10,15 @@ namespace Lalim.Core
     /// Owns the player's settings (GameSettings), persists them in PlayerPrefs and applies them:
     ///
     ///  Audio     volumes / mutes / 3D spatial / headphone mode → GameAudio
-    ///  Quality   preset → project quality level; per-row overrides:
+    ///  Quality   preset → project quality level (a fresh install starts on the preset DeviceProfile
+    ///            recommends for the device); per-row overrides:
     ///            Texture (mip limit), Mapping (anisotropic filtering + LOD detail),
-    ///            Shadow (off / hard / soft), Ambient Effect (post-processing, caustics, god rays),
-    ///            SFX (overlapping sounds, in GameAudio), Resolution (render scale), frame rate.
+    ///            Shadow (off / hard / soft), Ambient Effect (caustics, god rays),
+    ///            SFX (overlapping sounds, in GameAudio), Post-Processing (glow quality C·B·A; always on),
+    ///            Anti-Aliasing (MSAA off / 2× / 4×), Resolution (render scale), Depth of Field
+    ///            (far blur), Low Power Mode (30 fps cap).
+    ///            Ultimate Picture Quality goes past Ultra: full resolution, 4× MSAA, full textures,
+    ///            longest LOD and draw distance.
     ///            SSS is stored for a future subsurface-scattering shader; nothing uses it yet.
     ///  Controls  read directly by CameraController (speed, invert, gyro), PlayerController
     ///            (auto-swim) and HudHandedness (right-handed mode); haptics pulse from here.
@@ -103,6 +108,9 @@ namespace Lalim.Core
             // Put pipeline assets back the way they were authored (matters in the editor).
             foreach (var kv in _authoredRenderScale)
                 if (kv.Key != null) kv.Key.renderScale = kv.Value;
+            foreach (var kv in _authoredMsaa)
+                if (kv.Key != null) kv.Key.msaaSampleCount = kv.Value;
+            if (_settingsProfile != null) Destroy(_settingsProfile);
         }
 
         // ─────────────────────────────────────────────
@@ -118,7 +126,21 @@ namespace Lalim.Core
                 try { loaded = JsonUtility.FromJson<GameSettings>(json); }
                 catch (System.Exception e) { Debug.LogWarning($"[SettingsManager] Couldn't read saved settings, using defaults: {e.Message}"); }
             }
-            loaded ??= new GameSettings();
+            if (loaded == null)
+            {
+                // Nothing saved yet (fresh install, or the player never pressed Save): start on the
+                // preset this device can run smoothly. Once they save, their own settings load every time.
+                loaded = GameSettings.ForThisDevice();
+                Debug.Log("[SettingsManager] Recommended graphics: " + DeviceProfile.Describe());
+            }
+            else if (!loaded.recommendedApplied)
+            {
+                // Settings saved before the new rows existed: keep the player's preset and give the
+                // new rows what that preset sets (a Customize choice keeps its rows as they were).
+                if (loaded.graphicsPreset != GameSettings.CustomizePreset)
+                    loaded.ApplyPreset(loaded.graphicsPreset);
+                loaded.recommendedApplied = true;
+            }
             loaded.Sanitize();
 
             Saved = loaded;
@@ -159,10 +181,11 @@ namespace Lalim.Core
             ApplyQualityLevel();
 
             GameSettings s = Current;
-            QualitySettings.globalTextureMipmapLimit = TextureMipLimit[s.textureQuality];
-            QualitySettings.anisotropicFiltering = Anisotropic[s.mappingQuality];
-            QualitySettings.lodBias = LodDetail[s.mappingQuality];
+            QualitySettings.globalTextureMipmapLimit = s.ultimateQuality ? 0 : TextureMipLimit[s.textureQuality];
+            QualitySettings.anisotropicFiltering = s.ultimateQuality ? AnisotropicFiltering.ForceEnable : Anisotropic[s.mappingQuality];
+            QualitySettings.lodBias = s.ultimateQuality ? 2f : LodDetail[s.mappingQuality];
             ApplyRenderScale();
+            ApplyAntiAliasing();
 
             // Mobile ignores vSync; on desktop vSync would override the frame-rate cap.
             QualitySettings.vSyncCount = 0;
@@ -206,8 +229,22 @@ namespace Lalim.Core
                 authored = urp.renderScale;
                 _authoredRenderScale[urp] = authored;
             }
-            float target = authored * RenderScale[Current.resolutionQuality];
+            // Ultimate draws at the screen's full resolution.
+            float target = Current.ultimateQuality ? 1f : authored * RenderScale[Current.resolutionQuality];
             if (!Mathf.Approximately(urp.renderScale, target)) urp.renderScale = target;
+        }
+
+        // Authored MSAA of each pipeline asset (restored on exit, like the render scale).
+        private readonly Dictionary<UniversalRenderPipelineAsset, int> _authoredMsaa =
+            new Dictionary<UniversalRenderPipelineAsset, int>();
+
+        /// <summary>Anti-Aliasing row: OFF / B = 2× MSAA / A = 4× MSAA (cheap on phone GPUs, which resolve it on-chip).</summary>
+        private void ApplyAntiAliasing()
+        {
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)) return;
+            if (!_authoredMsaa.ContainsKey(urp)) _authoredMsaa[urp] = urp.msaaSampleCount;
+            int samples = Current.MsaaSamples;
+            if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
         }
 
         /// <summary>Per-camera and per-scene switches: shadows, post-processing, ambient effects.</summary>
@@ -219,8 +256,9 @@ namespace Lalim.Core
             if (cam != null && cam.TryGetComponent(out UniversalAdditionalCameraData data))
             {
                 data.renderShadows = s.shadowQuality > 0;
-                data.renderPostProcessing = s.ambientQuality > 0;
+                data.renderPostProcessing = true; // colour grading and the spirits' glow on every tier
             }
+            ApplySettingsVolume(s);
 
             // Shadow B = hard shadows, A = soft shadows (only on lights that cast shadows at all).
             foreach (Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -242,11 +280,56 @@ namespace Lalim.Core
 
         private readonly Dictionary<Light, LightShadows> _lightShadows = new Dictionary<Light, LightShadows>();
 
+        private Volume _settingsVolume;
+        private VolumeProfile _settingsProfile;
+
+        /// <summary>
+        /// One global volume owned by this manager (so it follows every scene), above the levels' own
+        /// volumes. It only overrides what the settings own, so each level keeps its authored look:
+        ///  Post-Processing  glow quality — C quarter-resolution and few passes, B half-resolution,
+        ///                   A half-resolution with high-quality filtering (Ultimate: the same).
+        ///                   Glow strength and colour grading stay as each level sets them.
+        ///  Depth of Field   a soft Gaussian blur past the play space, full by the fog line; OFF also
+        ///                   switches off any blur a level authored.
+        /// </summary>
+        private void ApplySettingsVolume(GameSettings s)
+        {
+            if (_settingsVolume == null)
+            {
+                _settingsProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                _settingsProfile.name = "Settings Overrides (runtime)";
+                _settingsProfile.Add<Bloom>(false);
+                DepthOfField dof = _settingsProfile.Add<DepthOfField>(false);
+                dof.gaussianStart.Override(22f);
+                dof.gaussianEnd.Override(70f);
+                dof.gaussianMaxRadius.Override(1f);
+                dof.highQualitySampling.Override(false);
+
+                var go = new GameObject("Settings Volume");
+                go.transform.SetParent(transform, false);
+                _settingsVolume = go.AddComponent<Volume>();
+                _settingsVolume.isGlobal = true;
+                _settingsVolume.priority = 100f;
+                _settingsVolume.sharedProfile = _settingsProfile;
+            }
+
+            if (_settingsProfile.TryGet(out Bloom bloom))
+            {
+                int tier = s.ultimateQuality ? 2 : s.postProcessingQuality;
+                bloom.downscale.Override(tier == 0 ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half);
+                bloom.maxIterations.Override(tier == 0 ? 4 : tier == 1 ? 6 : 8);
+                bloom.highQualityFiltering.Override(tier == 2);
+            }
+            if (_settingsProfile.TryGet(out DepthOfField d))
+                d.mode.Override(s.depthOfField ? DepthOfFieldMode.Gaussian : DepthOfFieldMode.Off);
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             _lightShadows.Clear();
             AmbientEffect.TagKnownObjects(scene);
             ApplyRenderScale(); // quality level may have swapped the pipeline asset
+            ApplyAntiAliasing();
             ApplyToScene();
         }
 

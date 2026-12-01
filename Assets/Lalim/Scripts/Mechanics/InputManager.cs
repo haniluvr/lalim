@@ -161,7 +161,8 @@ namespace Lalim.Mechanics
                 if (Keyboard.current.escapeKey.wasPressedThisFrame) escDown = true;
             }
 
-            if (iDown)
+            // Typing a name (save slot rename) must not open the inventory.
+            if (iDown && !IsTypingInTextField())
             {
                 TriggerInventory();
             }
@@ -539,6 +540,15 @@ namespace Lalim.Mechanics
         /// <summary>
         /// Called when the inventory key is pressed or inventory UI button is tapped.
         /// </summary>
+        /// <summary>True while a UI text box has keyboard focus (keyboard shortcuts should stay out of the way).</summary>
+        private static bool IsTypingInTextField()
+        {
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (selected == null) return false;
+            var field = selected.GetComponent<TMPro.TMP_InputField>();
+            return field != null && field.isFocused;
+        }
+
         public void TriggerInventory()
         {
             InventoryPressed = true;

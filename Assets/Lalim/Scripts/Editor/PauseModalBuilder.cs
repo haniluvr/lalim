@@ -9,9 +9,9 @@ using Lalim.UI;
 namespace Lalim.Editor
 {
     /// <summary>
-    /// Builds the pause modal (Resume / Save / Exit + settings icon), the save-slot picker and
-    /// the confirm dialog inside GameHUD, using the project's "Square Modal" background and
-    /// "rounded-btn" buttons, then drops in the shared SettingsModal prefab.
+    /// Builds the pause modal (Resume / Save / Exit + settings icon) and the confirm dialog
+    /// inside GameHUD, using the project's "Square Modal" background and
+    /// "rounded-btn" buttons, then drops in the shared SettingsModal and SaveSlotsModal prefabs.
     /// Re-running replaces the whole "PauseModal" object (including any hand edits to it);
     /// the rest of the HUD is untouched.
     ///
@@ -90,23 +90,7 @@ namespace Lalim.Editor
                 so.FindProperty("_settingsButton").objectReferenceValue = settingsIcon;
                 so.FindProperty("_statusText").objectReferenceValue = status;
 
-                // ── Save slot picker ────────────────────────
-                RectTransform slots = Panel(modalGo.transform, "SlotsPanel", 760f);
-                Title(slots, "SAVE GAME", 200f);
-                var slotButtons = so.FindProperty("_slotButtons");
-                var slotLabels = so.FindProperty("_slotLabels");
-                slotButtons.arraySize = 3;
-                slotLabels.arraySize = 3;
-                for (int i = 0; i < 3; i++)
-                {
-                    Button b = PillButton(slots, $"Btn_Slot{i + 1}", $"Slot {i + 1}\n<size=70%>Empty</size>", new Vector2(0f, 90f - i * 140f), new Vector2(620f, 128f), out TMP_Text label);
-                    label.fontSize = 30f;
-                    slotButtons.GetArrayElementAtIndex(i).objectReferenceValue = b;
-                    slotLabels.GetArrayElementAtIndex(i).objectReferenceValue = label;
-                }
-                Button slotsBack = PillButton(slots, "Btn_Back", "Back", new Vector2(0f, -300f), new Vector2(300f, 78f), out _);
-                so.FindProperty("_slotsPanel").objectReferenceValue = slots.gameObject;
-                so.FindProperty("_slotsBackButton").objectReferenceValue = slotsBack;
+                // The save-slot picker is the shared SaveSlotsModal prefab (installed below).
 
                 // ── Confirm dialog ──────────────────────────
                 RectTransform confirm = Panel(modalGo.transform, "ConfirmPanel", 720f);
@@ -129,12 +113,11 @@ namespace Lalim.Editor
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 pause.gameObject.SetActive(false);
-                slots.gameObject.SetActive(false);
                 confirm.gameObject.SetActive(false);
                 modalGo.transform.SetAsLastSibling();
 
                 PrefabUtility.SaveAsPrefabAsset(root, HudPrefabPath);
-                Debug.Log("[PauseModalBuilder] Pause, save-slot and confirm modals built in GameHUD.");
+                Debug.Log("[PauseModalBuilder] Pause and confirm modals built in GameHUD.");
             }
             finally
             {
@@ -145,6 +128,9 @@ namespace Lalim.Editor
             GameObject settings = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsModalBuilder.PrefabPath);
             if (settings == null) SettingsModalBuilder.BuildAndInstall();
             else SettingsModalBuilder.InstallInHudOnly(settings);
+
+            // So is the save-slot modal (shared with the main menu's Load Game).
+            SaveSlotsModalBuilder.InstallInHudOnly();
         }
 
         // ─────────────────────────────────────────────

@@ -57,7 +57,9 @@ namespace Lalim.UI
 
             // Always on screen in play, minigames included (hidden in dialogue and menus).
             bool vitals = HUDController.Instance == null || HUDController.Instance.VitalsShowing;
-            _canvasGroup.alpha = Mathf.MoveTowards(_canvasGroup.alpha, swim != null && vitals ? 1f : 0f, _fadeSpeed * Time.unscaledDeltaTime);
+            // Times the HUD part's fade: the tutorial keeps the bar hidden until it's taught.
+            float target = (swim != null && vitals ? 1f : 0f) * HudPartVisibility.FactorOf(gameObject);
+            _canvasGroup.alpha = Mathf.MoveTowards(_canvasGroup.alpha, target, _fadeSpeed * Time.unscaledDeltaTime);
             if (swim == null) return;
 
             if (_dividers.Count != swim.Segments - 1) BuildDividers(swim.Segments);

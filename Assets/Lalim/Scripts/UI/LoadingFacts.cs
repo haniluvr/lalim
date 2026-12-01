@@ -28,12 +28,12 @@ namespace Lalim.UI
 
             // Relics
             F(Relic, "The Radiant Conch: fisherfolk blew conches across the water to call one another home. Amansinaya gives it to whoever heals her shallows."),
-            F(Relic, "Haik's Compass guided every sailor who called his name, and it never once lied about the way home."),
+            F(Relic, "Haik's Paraluman guided every sailor who called his name, and it never once lied about the way home."),
             F(Relic, "The Woven Net Fragment was woven by honest hands, made to take only what is needed and let the rest swim free."),
             F(Relic, "Relics you earn from Luzon's deities will be needed in the waters of the Visayas."),
 
             // Tools
-            F(Tool, "The Water Sampling Kit reads the water's pH, salinity and temperature. Healthy reef water sits between pH 7.9 and 8.4."),
+            F(Relic, "The Water Sampling Kit reads the water's pH, salinity and temperature. Healthy reef water sits between pH 7.9 and 8.4."),
             F(Tool, "Healthy reef water holds 33 to 37 parts per thousand of salt, and stays between 24 and 29 °C."),
             F(Tool, "Coral Seeds only take root on clean rock. Clear the dead ground before you plant."),
             F(Tool, "Sort trash into plastic, glass and metal. What is sorted properly can be made new again."),

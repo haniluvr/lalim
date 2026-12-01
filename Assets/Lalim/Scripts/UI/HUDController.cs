@@ -6,6 +6,23 @@ using Lalim.Mechanics;
 
 namespace Lalim.UI
 {
+    /// <summary>The pieces of the game HUD that can be shown or hidden on their own (the tutorial reveals them one by one).</summary>
+    public enum HudPart
+    {
+        Pause,
+        Joystick,       // with the look area: no camera drag before swimming is taught
+        Health,
+        SwimBar,
+        Shells,
+        Surge,          // the Surge / Riptide button
+        SpiritSense,
+        Tidebond,
+        SeagrassMend,
+        BubbleBarrier,
+        Inventory,
+        ActionButton
+    }
+
     /// <summary>
     /// HUD controller that displays gameplay information:
     /// - Active challenge timer
@@ -74,11 +91,92 @@ namespace Lalim.UI
         private void Awake()
         {
             Instance = this;
+            CollectParts();   // before the vitals move to their own canvas
             // The vitals (HP bar, swim bar, shells) stay up during minigames — HP keeps draining,
             // so it works like a timer there. They get their own groups that ignore the HUD's.
             foreach (Component c in GetComponentsInChildren<HealthBarUI>(true)) AddVitals(c.gameObject);
             foreach (Component c in GetComponentsInChildren<StaminaOrbsUI>(true)) AddVitals(c.gameObject);
             foreach (Component c in GetComponentsInChildren<RiptideTimerUI>(true)) MoveToVitalsCanvas(c.transform);
+        }
+
+        // ─────────────────────────────────────────────
+        // Parts (shown / hidden one at a time)
+        // ─────────────────────────────────────────────
+
+        private readonly System.Collections.Generic.Dictionary<HudPart, System.Collections.Generic.List<HudPartVisibility>> _parts =
+            new System.Collections.Generic.Dictionary<HudPart, System.Collections.Generic.List<HudPartVisibility>>();
+
+        /// <summary>Found by component, not by name, so hand edits to the HUD's layout are kept.</summary>
+        private void CollectParts()
+        {
+            // The pause button is wired in the prefab and may not be assigned here: fall back to its name.
+            Component pause = _settingsButton != null ? _settingsButton : (Component)transform.Find("Btn_Pause");
+            if (pause != null) AddPart(HudPart.Pause, pause, true);
+            if (_inventoryButton != null) AddPart(HudPart.Inventory, _inventoryButton, true);
+            foreach (VirtualJoystick j in GetComponentsInChildren<VirtualJoystick>(true)) AddPart(HudPart.Joystick, j, true);
+            foreach (TouchLookHandler t in GetComponentsInChildren<TouchLookHandler>(true)) AddPart(HudPart.Joystick, t, true);
+            // These fade their own CanvasGroup and multiply in the part's factor.
+            foreach (HealthBarUI h in GetComponentsInChildren<HealthBarUI>(true)) AddPart(HudPart.Health, h, false);
+            foreach (StaminaOrbsUI s in GetComponentsInChildren<StaminaOrbsUI>(true)) AddPart(HudPart.Shells, s, false);
+            foreach (RiptideTimerUI r in GetComponentsInChildren<RiptideTimerUI>(true)) AddPart(HudPart.SwimBar, r, false);
+            foreach (InteractActionButton a in GetComponentsInChildren<InteractActionButton>(true)) AddPart(HudPart.ActionButton, a, false);
+            foreach (AbilityButtonUI b in GetComponentsInChildren<AbilityButtonUI>(true))
+            {
+                switch (b.Ability)
+                {
+                    case AbilityId.Surge:
+                    case AbilityId.Riptide: AddPart(HudPart.Surge, b, false); break;
+                    case AbilityId.SpiritSense: AddPart(HudPart.SpiritSense, b, false); break;
+                    case AbilityId.Tidebond: AddPart(HudPart.Tidebond, b, false); break;
+                    case AbilityId.SeagrassMend: AddPart(HudPart.SeagrassMend, b, false); break;
+                    case AbilityId.BubbleBarrier: AddPart(HudPart.BubbleBarrier, b, false); break;
+                }
+            }
+        }
+
+        private void AddPart(HudPart part, Component c, bool drivesGroup)
+        {
+            if (!_parts.TryGetValue(part, out var list)) _parts[part] = list = new System.Collections.Generic.List<HudPartVisibility>();
+            HudPartVisibility v = HudPartVisibility.Attach(c.gameObject, drivesGroup);
+            if (!list.Contains(v)) list.Add(v);
+        }
+
+        /// <summary>
+        /// Shows or hides one part of the HUD until it's changed again (fades over 0.3s unless
+        /// <paramref name="instant"/>). The rest of the HUD's rules still apply on top: dialogue,
+        /// menus and full-screen minigames hide everything as before.
+        /// </summary>
+        public void SetPartVisible(HudPart part, bool visible, bool instant = false)
+        {
+            if (!_parts.TryGetValue(part, out var list)) return;
+            foreach (HudPartVisibility v in list) if (v != null) v.SetHidden(!visible, instant);
+        }
+
+        /// <summary>Hides every part except the ones listed (the tutorial's starting HUD).</summary>
+        public void ShowOnly(bool instant, params HudPart[] visible)
+        {
+            foreach (HudPart part in _parts.Keys) SetPartVisible(part, System.Array.IndexOf(visible, part) >= 0, instant);
+        }
+
+        /// <summary>Every part back on (the HUD as the levels have it).</summary>
+        public void RevealAll(bool instant = false)
+        {
+            foreach (HudPart part in _parts.Keys) SetPartVisible(part, true, instant);
+        }
+
+        public bool IsPartVisible(HudPart part)
+        {
+            if (!_parts.TryGetValue(part, out var list)) return false;
+            foreach (HudPartVisibility v in list) if (v != null && !v.Hidden) return true;
+            return false;
+        }
+
+        /// <summary>The part's live rect (it follows Right Handed Mode), for framing it on screen. Null if the HUD has none.</summary>
+        public RectTransform GetPartRect(HudPart part)
+        {
+            if (!_parts.TryGetValue(part, out var list)) return null;
+            foreach (HudPartVisibility v in list) if (v != null) return (RectTransform)v.transform;
+            return null;
         }
 
         private void OnDestroy()
@@ -133,6 +231,13 @@ namespace Lalim.UI
 
         /// <summary>HP and stamina show whenever play is on screen — minigames included, not dialogue or menus.</summary>
         public bool VitalsShowing => _stateAllowsHud && !_dialogueOpen;
+
+        /// <summary>HP bar and shells: on with play, times their own part's fade (hidden in the tutorial until taught).</summary>
+        private void ApplyVitals()
+        {
+            float shown = VitalsShowing ? 1f : 0f;
+            foreach (CanvasGroup v in _vitals) if (v != null) v.alpha = shown * HudPartVisibility.FactorOf(v.gameObject);
+        }
 
         private void OnEnable()
         {
@@ -194,6 +299,8 @@ namespace Lalim.UI
 
             // I key: the same toggle as the HUD's inventory button.
             if (InputManager.Instance != null && InputManager.Instance.InventoryPressed) OnInventoryButtonPressed();
+
+            ApplyVitals();   // follows a part's fade in or out
         }
 
         // ─────────────────────────────────────────────
@@ -303,6 +410,7 @@ namespace Lalim.UI
         {
             bool open = InventoryModalUI.Instance != null && InventoryModalUI.Instance.IsOpen;
             if (!open && !IsShowing) return;   // not during dialogue, menus or full-screen minigames
+            if (!open && !Tutorial.TutorialGate.IsInventoryAllowed) return;   // not taught yet (I key included)
             InventoryModalUI.Toggle(_titleFont, _bodyFont);
         }
 
@@ -356,7 +464,7 @@ namespace Lalim.UI
             // unsubscribed it from GameStateChangedEvent — so it could never receive the event
             // that would turn it back on again. Use a CanvasGroup instead so the object (and its
             // subscriptions) stay alive at all times.
-            foreach (CanvasGroup v in _vitals) if (v != null) v.alpha = VitalsShowing ? 1f : 0f;
+            ApplyVitals();
             if (_rootCanvasGroup != null)
             {
                 _rootCanvasGroup.alpha = showHUD ? 1f : 0f;

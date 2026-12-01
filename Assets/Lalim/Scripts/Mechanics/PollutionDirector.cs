@@ -167,12 +167,36 @@ namespace Lalim.Mechanics
             _initialised = true;
         }
 
-        private void OnZoneCompleted(ZoneCompletedEvent evt)
+        private void OnZoneCompleted(ZoneCompletedEvent evt) => MarkCleared(evt.ZoneId);
+
+        /// <summary>
+        /// Clears a zone's look without a ZoneCompletedEvent — for a zone that isn't region progress
+        /// (the tutorial's reef), which RegionProgressTracker and the levels' listeners don't know.
+        /// </summary>
+        public void MarkCleared(string zoneId) => MarkCleared(zoneId, false);
+
+        /// <summary>
+        /// Clears a zone's look early (Level 3 Zone 1: its water runs clean when the Tubod is lit, long before
+        /// the zone's cleanse). <paramref name="instant"/>: no fade (restoring a save).
+        /// </summary>
+        public void MarkCleared(string zoneId, bool instant)
         {
-            _cleared.Add(evt.ZoneId);
+            if (string.IsNullOrEmpty(zoneId)) return;
+            _cleared.Add(zoneId);
             _levelTarget = ComputeLevelTarget();
-            EventBus.Publish(new CleanlinessChangedEvent { Target = _levelTarget, Instant = false });
+            if (instant && _initialised)
+            {
+                _level = _levelTarget;
+                RecomputeZoneLooks();
+                _playerLook = LookAtPlayer();
+                BlendCleanWater(instant: true);
+                ApplyAll(force: true);
+            }
+            EventBus.Publish(new CleanlinessChangedEvent { Target = _levelTarget, Instant = instant });
         }
+
+        /// <summary>Seconds a zone's look takes to clear.</summary>
+        public float CleanseSeconds => _cleanseSeconds;
 
         private float ComputeLevelTarget()
         {
@@ -250,22 +274,32 @@ namespace Lalim.Mechanics
         /// </summary>
         private void FitFarClipToFog(float density)
         {
-            if (_fogFarClipMax <= 0f || density <= 0f || RenderSettings.fogMode != FogMode.Exponential) return;
+            if (_fogFarClipMax <= 0f || density <= 0f) return;
+            // 2% gets through at d = 3.9 / density (exponential) or √3.9 / density (exponential squared).
+            float hidden;
+            if (RenderSettings.fogMode == FogMode.Exponential) hidden = 3.9f / density;
+            else if (RenderSettings.fogMode == FogMode.ExponentialSquared) hidden = 1.975f / density;
+            else return;
             Camera cam = Camera.main;
-            if (cam != null) cam.farClipPlane = Mathf.Clamp(3.9f / density, MinFarClip, _fogFarClipMax);
+            if (cam != null) cam.farClipPlane = Mathf.Clamp(hidden, MinFarClip, _fogFarClipMax);
         }
 
         /// <summary>Look of the zone containing the player (falls back to the level value).</summary>
         private float LookAtPlayer()
         {
             PlayerController player = PlayerController.Instance;
-            if (player != null)
+            return player != null ? LookAt(player.transform.position) : Mathf.SmoothStep(0f, 1f, _level) * _unclearedShare;
+        }
+
+        /// <summary>
+        /// How clean the water is at a point: 0 polluted … 1 clean (the look of the zone containing
+        /// it, or the level value outside every zone). Spirits use it to glow brighter as their water clears.
+        /// </summary>
+        public float LookAt(Vector3 p)
+        {
+            foreach (ZoneLook z in _zones)
             {
-                Vector3 p = player.transform.position;
-                foreach (ZoneLook z in _zones)
-                {
-                    if (z.cachedBounds.size != Vector3.zero && z.cachedBounds.Contains(p)) return z.look;
-                }
+                if (z.cachedBounds.size != Vector3.zero && z.cachedBounds.Contains(p)) return z.look;
             }
             return Mathf.SmoothStep(0f, 1f, _level) * _unclearedShare;
         }

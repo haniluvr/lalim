@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Lalim.Mechanics
 {
@@ -7,6 +9,8 @@ namespace Lalim.Mechanics
     /// the URP renderers) for this scene and feeds it the water's look each frame: how fast red,
     /// green and blue are absorbed with distance, where it starts, and the water colour (the live
     /// fog colour, so pollution and the dark well carry through). Off in scenes without it.
+    /// The Full Screen Pass itself is switched on only while at least one of these is enabled: left on, it copied
+    /// the screen and drew a full-screen pass every frame in every scene (menus, the cutscene) even with the fog off.
     /// </summary>
     public class UnderwaterDepthFog : MonoBehaviour
     {
@@ -31,6 +35,24 @@ namespace Lalim.Mechanics
         /// <summary>Per-zone multiplier on the density (PollutionDirector sets it; 1 = as authored).</summary>
         public static float ZoneDensityScale = 1f;
 
+        /// <summary>The renderer feature's name on the URP renderers (EnvironmentPrefabsBuilder adds it, switched off).</summary>
+        public const string PassName = "UnderwaterDepthFog";
+
+        private static int s_users;
+        private static readonly List<ScriptableRendererFeature> s_passes = new List<ScriptableRendererFeature>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_users = 0;
+            s_passes.Clear();
+        }
+
+        private void OnEnable()
+        {
+            if (s_users++ == 0) SetPassActive(true);
+        }
+
         private void LateUpdate()
         {
             Shader.SetGlobalVector(FogId, new Vector4(_strength, _startDistance, _density * ZoneDensityScale, _darkeningPerMetre));
@@ -40,6 +62,24 @@ namespace Lalim.Mechanics
             Shader.SetGlobalColor(ColorId, water);
         }
 
-        private void OnDisable() => Shader.SetGlobalVector(FogId, Vector4.zero);
+        private void OnDisable()
+        {
+            Shader.SetGlobalVector(FogId, Vector4.zero);
+            if (--s_users <= 0)
+            {
+                s_users = 0;
+                SetPassActive(false);
+            }
+        }
+
+        /// <summary>Switches the depth-fog Full Screen Pass on or off on every loaded URP renderer that has it.</summary>
+        private static void SetPassActive(bool on)
+        {
+            if (s_passes.Count == 0)
+                foreach (FullScreenPassRendererFeature f in Resources.FindObjectsOfTypeAll<FullScreenPassRendererFeature>())
+                    if (f != null && f.name == PassName) s_passes.Add(f);
+            foreach (ScriptableRendererFeature f in s_passes)
+                if (f != null) f.SetActive(on);
+        }
     }
 }
